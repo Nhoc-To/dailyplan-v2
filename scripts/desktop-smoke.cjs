@@ -44,8 +44,9 @@ async function run() {
       if (details.level === 'error' && !details.message.includes('ERR_BLOCKED_BY_CLIENT')) errors.push(details.message);
     });
   });
+  const unpacked = process.platform === 'linux' ? 'linux-unpacked' : 'dailyplan-hoc-ky/win-unpacked';
   const packageDir = process.argv.includes('--packaged') ?
-    path.resolve(__dirname, '../release/dailyplan-hoc-ky/win-unpacked/resources/app.asar') : path.resolve(__dirname, '..');
+    path.resolve(__dirname, '../release', unpacked, 'resources/app.asar') : path.resolve(__dirname, '..');
   const main = path.join(packageDir, 'dist-electron', 'main.js');
   assert.ok(fs.existsSync(main));
   if (process.argv.includes('--packaged')) {

@@ -26,6 +26,25 @@
     ],
     "icon": "resources/icon.ico"
   },
+  "linux": {
+    "target": ["deb", "AppImage"],
+    "executableName": "dailyplan-v2",
+    "icon": "resources/icon.png",
+    "category": "Office",
+    "maintainer": "Nhoc-To <188790577+Nhoc-To@users.noreply.github.com>"
+  },
+  "deb": {
+    "synopsis": "DailyPlan V2 desktop planner",
+    "depends": [
+      "libgtk-3-0 | libgtk-3-0t64", "libnotify4", "libnss3", "libxss1",
+      "libxtst6", "libasound2 | libasound2t64", "libgbm1", "libxkbcommon0",
+      "libatk-bridge2.0-0 | libatk-bridge2.0-0t64", "libdrm2", "xdg-utils"
+    ]
+  },
+  "appImage": {
+    "artifactName": "${name}-${version}-x86_64.${ext}",
+    "systemIntegration": "doNotAsk"
+  },
   "nsis": {
     "oneClick": false,
     "perMachine": false,

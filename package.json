@@ -6,6 +6,7 @@
   "type": "module",
   "description": "DailyPlan V2 - Kế Hoạch Năm & Kế Hoạch Tuần 8-Grid",
   "author": "DailyPlan Team",
+  "homepage": "https://github.com/Nhoc-To/dailyplan-v2",
   "scripts": {
     "predev": "node scripts/ensure-platform.cjs",
     "dev": "vite",
@@ -17,6 +18,8 @@
     "preview": "vite preview",
     "dist": "npm run build && electron-builder --publish never",
     "dist:win": "npm run build && electron-builder --win --publish never",
+    "predist:linux": "node -e \"if (process.platform !== 'linux' || process.arch !== 'x64') throw Error('Run dist:linux on Ubuntu x64 or use the Ubuntu workflow on GitHub.')\"",
+    "dist:linux": "npm run build && electron-builder --linux --x64 --config.electronDist=node_modules/electron/dist --publish never",
     "dist:portable": "npm run build && electron-builder --win portable --publish never",
     "dist:dir": "npm run build && electron-builder --dir --publish never"
   },
