@@ -1,0 +1,340 @@
+.bento-period-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 14px;
+  background: var(--bg-card, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: var(--border-radius, 12px);
+  flex-shrink: 0;
+}
+
+.period-tab-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.12));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+}
+
+.period-tab-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.period-tab-btn:hover {
+  color: var(--text-main, #f8fafc);
+}
+
+.period-tab-btn.active {
+  background: var(--accent-color, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+}
+
+.period-nav-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.period-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.08));
+  color: var(--text-main, #f8fafc);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.period-nav-btn:hover:not(:disabled) {
+  border-color: var(--accent-color, #38bdf8);
+  color: var(--accent-color, #38bdf8);
+}
+
+.period-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.period-label-box,
+.period-semester-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.08));
+  font-size: 0.76rem;
+  color: var(--text-main, #f8fafc);
+}
+
+.period-date-range-text {
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.7rem;
+}
+
+.period-date-range-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  background: rgba(6, 182, 212, 0.1);
+  color: #06b6d4;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.period-semester-select {
+  border: none;
+  background: transparent;
+  color: var(--text-main, #f8fafc);
+  font-size: 0.76rem;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+}
+
+.period-semester-select option {
+  background: var(--bg-card, #0f172a);
+  color: var(--text-main, #f8fafc);
+}
+
+.period-current-btn {
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent-color, #38bdf8);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.velocity-bars-container.is-scrollable {
+  overflow-x: auto;
+  justify-content: flex-start;
+  padding-bottom: 6px;
+}
+
+.velocity-bars-container.is-scrollable .velocity-col {
+  min-width: 34px;
+  flex: 0 0 auto;
+}
+
+.bento-source-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.source-pill {
+  font-size: 0.7rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.1));
+  color: var(--text-muted);
+}
+
+.source-pill.is-regular strong {
+  color: #10b981;
+}
+
+.source-pill.is-schedule strong {
+  color: #06b6d4;
+}
+
+.bento-extra-summary-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.bento-yearly-summary-card {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.07), rgba(192, 132, 252, 0.05)), var(--bg-card);
+}
+
+.bento-semester-card {
+  border-color: rgba(6, 182, 212, 0.32);
+}
+
+.bento-quarter-goals-card {
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+.bento-summary-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.bento-summary-metric {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.08));
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bento-summary-metric .sum-lbl {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.bento-summary-metric .sum-val {
+  font-size: 0.96rem;
+  color: var(--text-main);
+}
+
+.bento-pacing-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.bento-pacing-pill.status-on-track {
+  background: rgba(16, 185, 129, 0.16);
+  color: #10b981;
+}
+
+.bento-pacing-pill.status-slight-delay {
+  background: rgba(245, 158, 11, 0.18);
+  color: #f59e0b;
+}
+
+.bento-pacing-pill.status-behind {
+  background: rgba(239, 68, 68, 0.18);
+  color: #ef4444;
+}
+
+.bento-pacing-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.bento-pacing-line {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.bento-pacing-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border-color, rgba(148, 163, 184, 0.2));
+  overflow: hidden;
+}
+
+.bento-pacing-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.bento-pacing-fill.is-time {
+  background: #64748b;
+}
+
+.bento-pacing-fill.status-on-track {
+  background: #10b981;
+}
+
+.bento-pacing-fill.status-slight-delay {
+  background: #f59e0b;
+}
+
+.bento-pacing-fill.status-behind {
+  background: #ef4444;
+}
+
+.bento-semester-table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.bento-semester-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.bento-semester-table th {
+  padding: 6px 8px;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+}
+
+.bento-semester-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border-table, var(--border-color));
+  color: var(--text-main);
+}
+
+.bento-semester-table tr.row-absence-warn td {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.absence-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-main);
+}
+
+.absence-badge.is-warning {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.bento-quarter-goal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bento-quarter-goal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--border-color);
+  font-size: 0.74rem;
+  color: var(--text-main);
+}

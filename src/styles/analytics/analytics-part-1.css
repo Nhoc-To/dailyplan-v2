@@ -1,0 +1,354 @@
+/* ==========================================================================
+   WEEKLY ANALYTICS & AI PRODUCTIVITY ASSISTANT MODAL
+   ========================================================================== */
+
+.modal-analytics-container {
+  background: var(--bg-card, #131b2e);
+  border: 1px solid var(--border-color, #1e293b);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  max-height: 92vh;
+  width: 860px;
+  max-width: 95vw;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+body.theme-light .modal-analytics-container {
+  background: #ffffff;
+  border-color: #ede8de;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.modal-header-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main, #f8fafc);
+  margin: 0;
+}
+
+body.theme-light .modal-header-title {
+  color: #0f172a;
+}
+
+.modal-header-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted, #94a3b8);
+  margin-top: 3px;
+}
+
+/* Modal Navigation Tabs */
+.analytics-tab-nav {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-color, #1e293b);
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+}
+
+.analytics-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.analytics-tab-btn:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.04));
+  color: var(--text-main, #f8fafc);
+}
+
+.analytics-tab-btn.active {
+  background: rgba(2, 132, 199, 0.15);
+  border-color: #0284c7;
+  color: #38bdf8;
+}
+
+/* Score Hero Card */
+.advisor-score-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(192, 132, 252, 0.08));
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+body.theme-light .advisor-score-card {
+  background: linear-gradient(135deg, #f0f9ff, #faf5ff);
+  border-color: #bae6fd;
+}
+
+.advisor-score-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid;
+  flex-shrink: 0;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+}
+
+.score-num {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score-max {
+  font-size: 0.65rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+.advisor-score-info {
+  flex: 1;
+}
+
+.advisor-score-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.advisor-score-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.advisor-score-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+}
+
+/* Core Metrics Grid */
+.analytics-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.analytics-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color, #1e293b);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body.theme-light .analytics-card {
+  background: #f8fafc;
+  border-color: #ede8de;
+}
+
+.card-lbl {
+  font-size: 0.68rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+.card-val {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main, #f8fafc);
+}
+
+body.theme-light .card-val {
+  color: #0f172a;
+}
+
+/* AI Insights Cards */
+.advisor-insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.advisor-insight-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #1e293b);
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body.theme-light .advisor-insight-card {
+  background: #ffffff;
+  border-color: #ede8de;
+}
+
+.advisor-insight-card.type-achievement {
+  border-left: 3px solid #10b981;
+}
+
+.advisor-insight-card.type-warning {
+  border-left: 3px solid #f59e0b;
+}
+
+.advisor-insight-card.type-balance {
+  border-left: 3px solid #c084fc;
+}
+
+.advisor-insight-card.type-advice {
+  border-left: 3px solid #0284c7;
+}
+
+.insight-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.insight-card-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main, #f8fafc);
+}
+
+body.theme-light .insight-card-title {
+  color: #0f172a;
+}
+
+.insight-badge {
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted, #94a3b8);
+}
+
+.insight-card-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+}
+
+/* Life Domain Breakdown Bars */
+.domain-bars-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #1e293b);
+  background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 18px;
+}
+
+body.theme-light .domain-bars-container {
+  background: #ffffff;
+  border-color: #ede8de;
+}
+
+.domain-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.domain-bar-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.71rem;
+}
+
+.domain-bar-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+body.theme-light .domain-bar-track {
+  background: #f1f5f9;
+}
+
+.domain-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+/* Smart Actionable Recommendations Box */
+.advisor-recommendations-box {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(2, 132, 199, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+body.theme-light .advisor-recommendations-box {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+.advisor-rec-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0284c7;
+  margin-bottom: 8px;
+}
+
+body.theme-dark .advisor-rec-header {
+  color: #38bdf8;
+}
+
+.advisor-rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.advisor-rec-item {
+  font-size: 0.73rem;
+  color: var(--text-main, #f8fafc);
+  line-height: 1.4;
+}
+
+body.theme-light .advisor-rec-item {
+  color: #1e293b;
+}
+
+/* Charts View Grid */
+.analytics-charts-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+}

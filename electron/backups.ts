@@ -1,0 +1,111 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { writeAtomic, type AppDatabase } from './db';
+import { readPlan } from '../src/services/planSchema';
+import type { BackupStatus } from '../src/types/files';
+
+const filename = /^dailyplan_auto_(\d{4}-\d\d-\d\d)\.json$/;
+const marker = 'DailyPlan-Auto-v1';
+
+function localDay(date: Date) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+
+function verify(file: string, day: string, expected?: string) {
+  const stat = fs.lstatSync(file);
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1) throw new Error('Tệp không phải bản sao độc lập.');
+  const raw = fs.readFileSync(file, 'utf8');
+  const data = JSON.parse(raw);
+  if ((expected && raw !== expected) || data.snapshot !== marker || data.localDate !== day ||
+    !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0, 10) !== day ||
+    data.version !== '2.0' || !data.exportedAt) throw new Error('Không xác minh được bản sao ' + file);
+  readPlan(data);
+  return data.exportedAt as string;
+}
+
+export function backupPayload(db: AppDatabase, now = new Date()) {
+  if (db.isReadOnly()) throw new Error('Tạm dừng sao lưu khi chưa xác minh được hồ sơ.');
+  const data = { ...db.getFullBackup(), version: '2.0', exportedAt: now.toISOString() };
+  readPlan(data);
+  return data;
+}
+
+// Synchronous main-process writes serialize startup, resume, and retry. The directory
+// preference lives outside imported JSON and can only be set by a native picker.
+export class DailyBackups {
+  private timer?: NodeJS.Timeout;
+  private location: string;
+  private root: string;
+  status: BackupStatus;
+
+  constructor(private db: AppDatabase, profile: string) {
+    this.location = path.join(profile, 'backup-folder.json');
+    this.root = path.join(profile, 'backups');
+    this.status = { directory: this.root, custom: false };
+  }
+
+  get destination() { return this.status.custom ? path.dirname(this.status.directory) : undefined; }
+
+  choose(root: string | null) {
+    const selected = root ? fs.realpathSync.native(root) : null;
+    if (selected && !fs.statSync(selected).isDirectory()) throw new Error('Hãy chọn thư mục.');
+    writeAtomic(this.location, JSON.stringify(selected));
+    return this.run();
+  }
+
+  run(now = new Date()): BackupStatus {
+    try {
+      let selected: string | null = null;
+      try {
+        selected = JSON.parse(fs.readFileSync(this.location, 'utf8'));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+        // Capture a pre-upgrade preference once, before any imports can take place.
+        const previous = this.db.getAppearanceSettings()?.backupDirectoryPath;
+        selected = previous && path.isAbsolute(previous) ? previous : null;
+        writeAtomic(this.location, JSON.stringify(selected));
+      }
+      const root = selected ?? this.root;
+      if (typeof root !== 'string' || !path.isAbsolute(root)) throw new Error('Đường dẫn sao lưu không hợp lệ.');
+      const directory = path.join(root, 'DailyPlan-Auto');
+      if (this.status.directory !== directory) this.status = { directory, custom: Boolean(selected) };
+      if (!selected) fs.mkdirSync(root, { recursive: true });
+      if (fs.lstatSync(root).isSymbolicLink() || !fs.statSync(root).isDirectory()) throw new Error('Thư mục sao lưu không hợp lệ.');
+      if (!fs.existsSync(directory)) fs.mkdirSync(directory);
+      if (fs.lstatSync(directory).isSymbolicLink() || fs.realpathSync.native(directory) !== path.join(fs.realpathSync.native(root), 'DailyPlan-Auto')) {
+        throw new Error('Thư mục tự động phải là thư mục con thực.');
+      }
+      if (this.db.isReadOnly()) throw new Error('Tạm dừng sao lưu khi chưa xác minh được hồ sơ.');
+      const day = localDay(now);
+      const file = path.join(directory, 'dailyplan_auto_' + day + '.json');
+      let expected: string | undefined;
+      if (!fs.lstatSync(file, { throwIfNoEntry: false })) {
+        expected = JSON.stringify({ ...backupPayload(this.db, now), snapshot: marker, localDate: day });
+        writeAtomic(file, expected);
+      }
+      const lastSuccess = verify(file, day, expected);
+      this.status = { directory, custom: Boolean(selected), lastSuccess };
+
+      const owned = fs.readdirSync(directory).sort().filter(name => {
+        const date = filename.exec(name)?.[1];
+        if (!date || date > day) return false;
+        try { verify(path.join(directory, name), date); return true; }
+        catch { return false; }
+      });
+      for (const old of owned.slice(0, -14)) fs.unlinkSync(path.join(directory, old));
+    } catch (error) {
+      this.status = { ...this.status, error: error instanceof Error ? error.message : String(error) };
+    }
+    return this.status;
+  }
+
+  start() {
+    this.stop();
+    this.run();
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    this.timer = setTimeout(() => this.start(), Math.max(1000, midnight.getTime() - now.getTime()));
+  }
+
+  stop() { clearTimeout(this.timer); }
+}

@@ -1,0 +1,7 @@
+/* Modularized CSS Barrel (preserves exact cascade order, <=480 lines/partial) */
+@import './schedule/schedule-part-1.css';
+@import './schedule/schedule-part-2.css';
+@import './schedule/schedule-part-3.css';
+@import './schedule/schedule-part-4.css';
+@import './schedule/schedule-part-5.css';
+@import './schedule/schedule-part-6.css';

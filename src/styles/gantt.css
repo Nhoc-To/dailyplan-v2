@@ -1,0 +1,4 @@
+/* Modularized CSS Barrel (preserves exact cascade order) */
+@import './gantt/timeline-canvas.css';
+@import './gantt/event-blocks-and-tray.css';
+@import './gantt/modals-and-responsive.css';

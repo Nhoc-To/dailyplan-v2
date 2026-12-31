@@ -1,0 +1,4 @@
+/* Modularized CSS Barrel (preserves exact cascade order, <=480 lines/partial) */
+@import './bento/bento-part-1.css';
+@import './bento/bento-part-2.css';
+@import './bento/bento-part-3.css';

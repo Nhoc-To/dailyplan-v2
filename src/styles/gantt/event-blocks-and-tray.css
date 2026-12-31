@@ -1,0 +1,485 @@
+.gantt-none-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s;
+}
+
+.gantt-none-chip:hover {
+  transform: translateY(-1px);
+}
+
+.none-chip-title {
+  color: var(--text-primary);
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gantt-none-empty-hint {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt-canvas-body {
+  position: relative;
+  background: var(--bg-card);
+}
+
+.gantt-canvas-grid-line {
+  height: var(--gantt-bar-height, 22px);
+  min-height: var(--gantt-bar-height, 22px);
+  max-height: var(--gantt-bar-height, 22px);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+
+.gantt-canvas-grid-line.is-hour-slot {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.gantt-canvas-grid-line.is-half-slot {
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.gantt-canvas-grid-line.is-quarter-slot {
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.06);
+}
+
+.gantt-canvas-grid-line:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+/* Light theme overrides */
+body:not(.theme-dark) .gantt-time-axis-slot {
+  border-bottom-color: rgba(0, 0, 0, 0.06);
+}
+
+body:not(.theme-dark) .gantt-time-axis-slot.is-hour-slot {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+  color: var(--text-main);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+body:not(.theme-dark) .gantt-time-axis-slot.is-half-slot {
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.10);
+  color: var(--text-secondary);
+}
+
+body:not(.theme-dark) .gantt-time-axis-slot.is-quarter-slot {
+  border-bottom: 1px dotted rgba(0, 0, 0, 0.05);
+}
+
+body:not(.theme-dark) .gantt-canvas-grid-line {
+  border-bottom-color: rgba(0, 0, 0, 0.06);
+}
+
+body:not(.theme-dark) .gantt-canvas-grid-line.is-hour-slot {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+body:not(.theme-dark) .gantt-canvas-grid-line.is-half-slot {
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.10);
+}
+
+body:not(.theme-dark) .gantt-canvas-grid-line.is-quarter-slot {
+  border-bottom: 1px dotted rgba(0, 0, 0, 0.05);
+}
+
+body:not(.theme-dark) .gantt-canvas-grid-line:hover {
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+/* ==========================================================================
+   Gantt Event Box (Hộp Công Việc Định Vị Tuyệt Đối & Xiên Lịch)
+   ========================================================================== */
+.gantt-event-box {
+  position: absolute;
+  border-radius: 6px;
+  padding: 4px 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, transform 0.1s ease;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.gantt-event-box.is-medium {
+  padding: 5px 8px;
+}
+
+.gantt-event-box.is-large {
+  padding: 7px 10px;
+}
+
+.gantt-event-box.is-huge {
+  padding: 10px 14px;
+}
+
+.gantt-event-box:hover {
+  z-index: 10;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  transform: translateY(-1px);
+}
+
+.gantt-event-box.box-completed {
+  opacity: 0.65;
+}
+
+/* Compact layout for short duration tasks to prevent text clipping */
+.gantt-event-box.is-compact {
+  padding: 1px 4px !important;
+  justify-content: center !important;
+}
+
+.gantt-event-box.is-compact .event-box-header {
+  gap: 2px !important;
+}
+
+.gantt-event-box.is-compact .event-box-time-tag {
+  display: none !important;
+}
+
+.gantt-duration-resize-handle {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  cursor: ns-resize;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  z-index: 25;
+}
+
+.gantt-duration-resize-handle::after {
+  content: '';
+  width: 28px;
+  height: 3px;
+  background: currentColor;
+  opacity: 0.25;
+  border-radius: 2px;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.gantt-duration-resize-handle:hover,
+.gantt-event-box:hover .gantt-duration-resize-handle {
+  background: rgba(56, 189, 248, 0.25);
+}
+
+.gantt-duration-resize-handle:hover::after,
+.gantt-event-box:hover .gantt-duration-resize-handle::after {
+  opacity: 1;
+  background: #38bdf8;
+}
+
+.gantt-event-box.is-resizing-box {
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4) !important;
+  border-color: #38bdf8 !important;
+  user-select: none;
+}
+
+.event-box-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.event-box-check {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.event-box-sch-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background-color: rgba(6, 182, 212, 0.25);
+  color: #0891b2;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+body.theme-dark .event-box-sch-tag {
+  background-color: rgba(6, 182, 212, 0.3);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.event-box-class-type-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.55rem;
+  font-weight: 600;
+  padding: 1px 3px;
+  border-radius: 3px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.event-box-class-type-tag.tag-practice {
+  background-color: rgba(34, 197, 94, 0.2);
+  color: #16a34a;
+}
+body.theme-dark .event-box-class-type-tag.tag-practice {
+  color: #4ade80;
+}
+
+.event-box-class-type-tag.tag-online {
+  background-color: rgba(14, 165, 233, 0.2);
+  color: #0284c7;
+}
+body.theme-dark .event-box-class-type-tag.tag-online {
+  color: #38bdf8;
+}
+
+.event-box-class-type-tag.tag-suspended {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #dc2626;
+}
+body.theme-dark .event-box-class-type-tag.tag-suspended {
+  color: #f87171;
+}
+
+.gantt-event-schedule {
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(6, 182, 212, 0.15);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.gantt-event-schedule:hover {
+  box-shadow: 0 3px 8px rgba(6, 182, 212, 0.25);
+}
+
+.chip-schedule {
+  border-radius: 4px;
+}
+
+.gantt-sch-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  gap: 3px;
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+.gantt-event-box.is-large .gantt-sch-container,
+.gantt-event-box.is-huge .gantt-sch-container {
+  justify-content: space-between;
+}
+
+.gantt-sch-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  width: 100%;
+}
+
+.gantt-event-box.is-medium .gantt-sch-title {
+  font-size: 0.92rem;
+  line-height: 1.28;
+}
+
+.gantt-event-box.is-large .gantt-sch-title {
+  font-size: 1.00rem;
+  font-weight: 700;
+  -webkit-line-clamp: 3;
+  line-height: 1.32;
+}
+
+.gantt-event-box.is-huge .gantt-sch-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  -webkit-line-clamp: 4;
+  line-height: 1.36;
+}
+
+.gantt-sch-details {
+  font-size: 0.74rem;
+  color: var(--text-secondary, #64748b);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.gantt-event-box.is-large .gantt-sch-details,
+.gantt-event-box.is-huge .gantt-sch-details {
+  font-size: 0.80rem;
+}
+
+.gantt-sch-compact-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 0 2px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.gantt-sch-title-compact {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.gantt-sch-code-compact {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #38bdf8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gantt-sch-room-compact {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gantt-sch-details-compact {
+  font-size: 0.65rem;
+  color: var(--text-secondary, #64748b);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Full TKB Subject Details Row Styles */
+.gantt-sch-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.gantt-sch-code-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  line-height: 1.1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gantt-sch-periods-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-secondary, #94a3b8);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gantt-sch-room-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary, #94a3b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.gantt-sch-room-row svg,
+.gantt-sch-teacher-row svg {
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.gantt-sch-room-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt-sch-teacher-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.70rem;
+  font-weight: 500;
+  color: var(--text-secondary, #94a3b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.tray-task-card summary {
+  cursor: pointer;
+  padding-block: 4px;
+  font-size: .75rem;
+}
+
+.tray-task-card form {
+  display: grid;
+  gap: 5px;
+}
+
+.tray-task-card form :is(input, select) {
+  min-width: 0;
+  padding: 4px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}

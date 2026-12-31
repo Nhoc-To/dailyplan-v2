@@ -1,0 +1,439 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--app-font-size-base, 13px);
+  background-color: var(--bg-app);
+  background-image: var(--bg-app-image, none);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.45;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Global Card Surface Styles (Flat / Elevated / Glass) */
+body.surface-glass .day-cell-card,
+body.surface-glass .special-urgent-cell,
+body.surface-glass .bento-card,
+body.surface-glass .area-table-card,
+body.surface-glass .schedule-dashboard-card,
+body.surface-glass .yearly-right-panel {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body.surface-flat .day-cell-card,
+body.surface-flat .special-urgent-cell,
+body.surface-flat .bento-card,
+body.surface-flat .area-table-card,
+body.surface-flat .schedule-dashboard-card {
+  box-shadow: none;
+}
+
+/* LMS Clean UI & Visibility Mode Rules */
+body.hide-dropdown-arrows .grid-sheet-table select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: none;
+}
+body.hide-dropdown-arrows .grid-sheet-table select:hover,
+body.hide-dropdown-arrows .grid-sheet-table select:focus {
+  appearance: auto;
+  -webkit-appearance: auto;
+}
+body.auto-collapse-empty-rows .grid-sheet-row.row-empty:nth-child(n+9) {
+  display: none;
+}
+body.hide-day-footer .day-cell-footer-bar {
+  display: none !important;
+}
+body.hide-day-sort .btn-header-sort {
+  display: none !important;
+}
+body.hide-mini-cal-dots .mini-cal-dot {
+  display: none !important;
+}
+
+/* App Root Container */
+.app-root-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--bg-app);
+  background-image: var(--bg-app-image, none);
+  background-attachment: fixed;
+  overflow: hidden;
+}
+
+/* Modals Global Backdrop */
+.modal-backdrop-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+/* Drag & Drop Row Target Highlight */
+.grid-sheet-row.row-drag-target {
+  background-color: rgba(56, 189, 248, 0.22) !important;
+  outline: 2px dashed var(--color-blue, #38bdf8) !important;
+  outline-offset: -2px;
+  transition: all 0.15s ease;
+}
+
+/* Mini Calendar Task Indicator Dot & Enhanced Cell */
+.mini-cal-cell {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 22px !important;
+  height: 22px !important;
+  font-size: 0.62rem !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  transition: all 0.12s ease !important;
+}
+
+.mini-cal-cell:hover {
+  background-color: var(--bg-hover, rgba(255, 255, 255, 0.08)) !important;
+}
+
+.mini-cal-num {
+  line-height: 1 !important;
+  font-size: 0.58rem !important;
+  margin-top: -3px !important;
+}
+
+.mini-cal-dot {
+  position: absolute !important;
+  bottom: 2px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 4px !important;
+  height: 4px !important;
+  border-radius: 50% !important;
+  background-color: #0284c7 !important;
+  pointer-events: none !important;
+}
+
+body.theme-dark .mini-cal-dot,
+.theme-dark .mini-cal-dot {
+  background-color: #38bdf8 !important;
+  box-shadow: 0 0 5px rgba(56, 189, 248, 0.9) !important;
+}
+
+.mini-cal-cell.in-selected-week .mini-cal-dot {
+  background-color: #38bdf8 !important;
+}
+
+.mini-cal-cell.is-selected-day .mini-cal-dot {
+  background-color: #0f172a !important;
+}
+
+/* Floating Toast Notification Container (Top-Right System Toasts) */
+.toast-floating-container {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* Floating Reminder Cards Stack (Bottom-Right, Max 3 Cards) */
+.reminder-stack-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 9000;
+  max-width: 390px;
+  width: calc(100vw - 40px);
+  pointer-events: none;
+}
+
+.reminder-floating-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--bg-modal, var(--bg-card));
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-left-width: 4px;
+  box-shadow: var(--shadow-card, 0 10px 25px rgba(0, 0, 0, 0.25));
+  backdrop-filter: blur(10px);
+  animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reminder-floating-card.tier-class {
+  border-left-color: #06b6d4;
+}
+.reminder-floating-card.tier-class .reminder-card-icon {
+  color: #06b6d4;
+}
+
+.reminder-floating-card.tier-task {
+  border-left-color: var(--accent-color, #38bdf8);
+}
+.reminder-floating-card.tier-task .reminder-card-icon {
+  color: var(--accent-color, #38bdf8);
+}
+
+.reminder-floating-card.tier-curfew {
+  border-left-color: #f59e0b;
+}
+.reminder-floating-card.tier-curfew .reminder-card-icon {
+  color: #f59e0b;
+}
+
+.reminder-floating-card.tier-deadline {
+  border-left-color: #ef4444;
+}
+.reminder-floating-card.tier-deadline .reminder-card-icon {
+  color: #ef4444;
+}
+
+.reminder-stack-container.is-compact {
+  max-width: 320px;
+  gap: 6px;
+}
+
+.reminder-floating-card.is-compact {
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border-left-width: 3px;
+}
+
+.reminder-floating-card.is-compact .reminder-card-icon {
+  margin-top: 0;
+}
+
+.reminder-floating-card.is-compact .reminder-card-title {
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reminder-card-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+  flex-shrink: 0;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.reminder-floating-card.is-compact .reminder-card-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+
+.reminder-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.reminder-card-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.reminder-card-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.reminder-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.reminder-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reminder-action-btn.primary {
+  background: var(--accent-color, #38bdf8);
+  color: #ffffff;
+}
+
+.reminder-action-btn.curfew-btn {
+  background: #f59e0b;
+  color: #0f172a;
+}
+
+.reminder-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+}
+
+.reminder-close-btn:hover {
+  opacity: 1;
+  color: var(--text-main);
+}
+
+.toast-text {
+  overflow-wrap: anywhere;
+}
+
+.toast-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 420px;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-success {
+  background: #0f291e;
+  border: 1px solid #22c55e;
+  color: #86efac;
+}
+
+.theme-light .toast-success {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #15803d;
+}
+
+.toast-error {
+  background: #2a1215;
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+}
+
+.theme-light .toast-error {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+}
+
+.toast-info {
+  background: #0c2135;
+  border: 1px solid #0284c7;
+  color: #7dd3fc;
+}
+
+.theme-light .toast-info {
+  background: #f0f9ff;
+  border: 1px solid #7dd3fc;
+  color: #0369a1;
+}
+
+.toast-close-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: currentColor;
+  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.toast-close-btn:hover {
+  opacity: 1;
+}
+
+/* Modal Confirmation Dialog */
+.modal-confirm-dialog {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 24px;
+  max-width: 440px;
+  width: 90%;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+.modal-confirm-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fb7185;
+}
+
+.modal-confirm-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.modal-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

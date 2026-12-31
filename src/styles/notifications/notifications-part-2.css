@@ -1,0 +1,311 @@
+.notif-preset-card span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.notif-corner-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  max-width: 260px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-color);
+  background: var(--bg-card);
+}
+
+.notif-corner-btn {
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notif-corner-btn.active {
+  background: var(--accent-color);
+  color: #0b1220;
+  border-color: var(--accent-color);
+}
+
+.notif-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.notif-row-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.notif-num-input,
+.notif-time-input {
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 12px;
+}
+
+.notif-num-input {
+  width: 58px;
+}
+
+.notif-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.notif-sound-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.notif-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.notif-color-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 11px;
+  font-family: monospace;
+  cursor: pointer;
+}
+
+.notif-color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+}
+
+.notif-slider-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 16px;
+}
+
+.notif-slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+}
+
+.notif-slider-item-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+}
+
+.notif-preview-box {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-color);
+  background: var(--bg-card);
+  display: flex;
+  justify-content: center;
+}
+
+.notif-contrast-warn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  font-size: 11.5px;
+  color: #f59e0b;
+}
+
+.notif-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+}
+
+.notif-btn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.notif-btn:hover {
+  border-color: var(--accent-color);
+}
+
+.notif-btn.primary {
+  background: var(--accent-color);
+  color: #0b1220;
+  border-color: var(--accent-color);
+}
+
+/* Enhanced Floating Reminder Stack (4 corners, countdown bar, split snooze) */
+.reminder-stack-container.pos-top-right { top: 82px; bottom: auto; right: var(--notif-card-offset, 16px); left: auto; }
+.reminder-stack-container.pos-bottom-right { bottom: var(--notif-card-offset, 16px); top: auto; right: var(--notif-card-offset, 16px); left: auto; }
+.reminder-stack-container.pos-top-left { top: 82px; bottom: auto; left: var(--notif-card-offset, 16px); right: auto; }
+.reminder-stack-container.pos-bottom-left { bottom: var(--notif-card-offset, 16px); top: auto; left: var(--notif-card-offset, 16px); right: auto; }
+
+.reminder-floating-card.has-custom-appearance {
+  position: relative;
+  width: var(--notif-card-width, 376px);
+  max-width: calc(100vw - 32px);
+  font-size: var(--lms-notificationCard-font-size, var(--notif-card-font-size, 13px));
+  border-radius: var(--lms-notificationCard-radius, var(--notif-card-radius, 12px));
+  background: var(--lms-notificationCard-bg, var(--bg-modal, var(--bg-card)));
+  color: var(--lms-notificationCard-color, var(--text-main));
+  border-color: var(--lms-notificationCard-border-color, var(--border-color));
+  opacity: var(--lms-notificationCard-opacity, 1);
+  backdrop-filter: blur(var(--lms-notificationCard-blur, var(--notif-card-blur, 10px)));
+  -webkit-backdrop-filter: blur(var(--lms-notificationCard-blur, var(--notif-card-blur, 10px)));
+  overflow: visible;
+}
+
+.reminder-split-snooze {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.reminder-split-snooze button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  height: 24px;
+  padding: 0 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.reminder-split-snooze button:hover {
+  background: rgba(148, 163, 184, 0.25);
+}
+
+.reminder-split-caret {
+  border-left: 1px solid rgba(148, 163, 184, 0.3) !important;
+  padding: 0 5px !important;
+}
+
+.reminder-snooze-menu {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  min-width: 116px;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-modal, var(--bg-card));
+  color: var(--text-main);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 9999;
+}
+
+.reminder-snooze-menu button {
+  width: 100%;
+  justify-content: flex-start;
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 5px;
+}
+
+.reminder-countdown-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  border-bottom-left-radius: var(--notif-card-radius, 12px);
+  border-bottom-right-radius: var(--notif-card-radius, 12px);
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.reminder-countdown-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  animation-name: notifCountdownShrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.reminder-floating-card:hover .reminder-countdown-fill {
+  animation-play-state: paused;
+}
+
+.reminder-overflow-pill {
+  align-self: flex-end;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+@keyframes notifCountdownShrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media print {
+  .quick-bell-popover,
+  .notif-modal,
+  .reminder-stack-container,
+  .header-bell-wrap {
+    display: none !important;
+  }
+}

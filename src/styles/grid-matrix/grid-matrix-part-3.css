@@ -1,0 +1,415 @@
+.col-cat {
+  width: 98px;
+}
+
+.col-time {
+  width: 48px;
+  text-align: center !important;
+}
+
+.grid-sheet-row {
+  height: 28px;
+  min-height: 28px;
+  border-bottom: var(--lms-gridline-width, 1px) solid var(--border-table);
+  transition: background-color 0.1s, height 0.2s ease;
+}
+
+.grid-sheet-row.row-empty:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.grid-sheet-row.row-filled:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.grid-sheet-row.row-completed {
+  opacity: 0.52;
+  filter: grayscale(18%);
+}
+
+.text-strikethrough,
+.grid-sheet-row.row-completed .cell-input-title,
+.row-completed .cell-input-title {
+  text-decoration: line-through !important;
+  text-decoration-color: currentColor !important;
+  text-decoration-thickness: 1.5px !important;
+}
+
+.grid-sheet-table td {
+  padding: 2px 5px;
+  border-right: 1px solid var(--border-table);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.grid-sheet-table td:last-child {
+  border-right: none;
+}
+
+.icon-checked {
+  color: var(--color-green);
+}
+
+.icon-unchecked {
+  color: var(--text-muted);
+}
+
+.icon-unchecked.dim-check {
+  opacity: 0.15;
+}
+
+.icon-unchecked.visible-check {
+  opacity: 0.6;
+}
+
+.cell-input-title {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.74rem;
+  color: var(--text-primary);
+  padding: 4px 4px;
+  text-overflow: ellipsis;
+}
+
+.row-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  opacity: 0.25;
+  transition: opacity 0.15s ease, color 0.15s ease;
+  user-select: none;
+  padding: 0 1px;
+}
+
+.task-sheet-row.row-task-header {
+  cursor: grab;
+}
+
+.task-sheet-row.row-task-header:active {
+  cursor: grabbing;
+}
+
+.task-sheet-row.row-task-header .cell-input-title {
+  cursor: text;
+}
+
+.row-drag-handle:hover,
+.grid-sheet-row:hover .row-drag-handle {
+  opacity: 0.85;
+  color: var(--accent-blue, #38bdf8);
+}
+
+.row-drag-handle:active {
+  cursor: grabbing;
+}
+
+.icon-drag-grip {
+  pointer-events: none;
+}
+
+.cell-select-cat {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cell-select-time {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 3px 0;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.cell-select-time:hover,
+.cell-select-time:focus {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-dark .cell-select-time option {
+  background-color: #111a2e;
+  color: #f8fafc;
+}
+
+.cat-assessment-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  padding: 2px 0;
+}
+
+.cat-assessment-input:focus {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--color-blue);
+}
+
+
+
+.row-task-header {
+  border-bottom: none !important;
+}
+
+.row-task-continuation {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* ========================================================================== */
+/* TODAY CARD GLOW & QUICK SORT BUTTONS                                        */
+/* ========================================================================== */
+.grid-cell-card.cell-today {
+  border-color: #0284c7 !important;
+  border-width: 2px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  position: relative;
+}
+
+body.theme-dark .grid-cell-card.cell-today {
+  border-color: #38bdf8 !important;
+  border-width: 2px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+
+.badge-today-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--color-blue, #0284c7);
+  color: #ffffff;
+  font-size: 0.60rem;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+
+.pulse-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: todayDotPulse 1.6s infinite ease-in-out;
+}
+
+@keyframes todayDotPulse {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  50% { transform: scale(1.4); opacity: 1; }
+  100% { transform: scale(0.8); opacity: 0.7; }
+}
+
+.btn-header-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-header-sort:hover {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.btn-sort-time:hover {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.btn-sort-category:hover {
+  color: #c084fc;
+  border-color: rgba(192, 132, 252, 0.5);
+  background: rgba(192, 132, 252, 0.18);
+}
+
+.btn-header-sort:active {
+  transform: scale(0.94);
+}
+
+/* Keyboard Navigation Focus Highlights */
+.cell-check-focusable:focus,
+.cell-check-focusable:focus-visible {
+  outline: 2px solid #06b6d4 !important;
+  outline-offset: -1px;
+  border-radius: 3px;
+  background-color: rgba(6, 182, 212, 0.22);
+}
+
+.cell-input-title:focus,
+.cell-input-title:focus-visible {
+  outline: 1.5px solid #06b6d4 !important;
+  outline-offset: -1px;
+  background-color: rgba(6, 182, 212, 0.1);
+}
+
+.cell-select-cat:focus,
+.cell-select-cat:focus-visible,
+.cell-select-time:focus,
+.cell-select-time:focus-visible,
+.cell-cat-badge-fixed:focus,
+.cell-cat-badge-fixed:focus-visible,
+.cell-empty-focus-box:focus,
+.cell-empty-focus-box:focus-visible {
+  outline: 1.5px solid #06b6d4 !important;
+  outline-offset: -1px;
+  background-color: rgba(6, 182, 212, 0.18);
+  border-radius: 3px;
+}
+
+/* Container Queries: Adapt according to individual card width (works even when sibling cells are expanded) */
+@container (max-width: 320px) {
+  .day-header-container {
+    padding: 5px 6px;
+  }
+  .btn-sort-text {
+    display: none;
+  }
+  .btn-header-sort {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    justify-content: center;
+  }
+  .badge-text-full {
+    display: none;
+  }
+  .badge-text-compact {
+    display: inline;
+  }
+  .day-header-badge {
+    padding: 1px 5px;
+    font-size: 0.63rem;
+  }
+}
+
+@container (max-width: 230px) {
+  .day-header-date {
+    display: none;
+  }
+  .day-header-actions {
+    gap: 2px;
+  }
+  .btn-header-sort {
+    width: 18px;
+    height: 18px;
+  }
+  .btn-cell-expand {
+    width: 18px;
+    height: 18px;
+  }
+  .day-header-badge {
+    padding: 1px 3px;
+    font-size: 0.58rem;
+  }
+}
+
+/* ==========================================================================
+   Responsive Rules for 8-Cell Grid Matrix Headers
+   ========================================================================== */
+@media (max-width: 1440px) {
+  .day-header-container {
+    padding: 5px 8px;
+  }
+  .day-header-title-left {
+    gap: 4px;
+  }
+  .day-header-name {
+    font-size: 0.80rem;
+  }
+  .day-header-date {
+    font-size: 0.68rem;
+  }
+  .btn-sort-text {
+    display: none;
+  }
+  .btn-header-sort {
+    width: 22px;
+    height: 20px;
+    padding: 0;
+    justify-content: center;
+  }
+  .badge-text-full {
+    display: none;
+  }
+  .badge-text-compact {
+    display: inline;
+  }
+  .day-header-badge {
+    padding: 1px 5px;
+    font-size: 0.63rem;
+  }
+}
+
+@media (max-width: 1240px) {
+  .grid-matrix-container {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .grid-matrix-row {
+    gap: 8px;
+  }
+  .day-header-container {
+    padding: 4px 6px;
+  }
+  .day-header-actions {
+    gap: 2px;
+  }
+  .btn-header-sort {
+    width: 20px;
+    height: 19px;
+  }
+  .btn-cell-expand {
+    width: 20px;
+    height: 19px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .day-header-name {
+    font-size: 0.76rem;
+  }
+  .day-header-date {
+    font-size: 0.64rem;
+  }
+  .day-header-badge {
+    padding: 1px 4px;
+    font-size: 0.60rem;
+  }
+}

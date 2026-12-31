@@ -1,0 +1,5 @@
+/* Modularized CSS Barrel (preserves exact cascade order, <=480 lines/partial) */
+@import './grid-matrix/grid-matrix-part-1.css';
+@import './grid-matrix/grid-matrix-part-2.css';
+@import './grid-matrix/grid-matrix-part-3.css';
+@import './grid-matrix/grid-matrix-part-4.css';

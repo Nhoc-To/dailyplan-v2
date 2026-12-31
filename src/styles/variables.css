@@ -1,0 +1,82 @@
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-main: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  /* Cyber Sorbet & Vivid Pastel Accent Tokens */
+  --color-purple: #c084fc;       /* Electric Lilac Pastel */
+  --color-purple-light: #f3e8ff;
+  --color-blue: #38bdf8;         /* Neon Sky Blue Pastel */
+  --accent-color: #38bdf8;
+  --color-blue-light: #e0f2fe;
+  --color-green: #4ade80;        /* Pistachio Green Pastel */
+  --color-green-light: #dcfce7;
+  --color-pink: #f472b6;         /* Bubblegum Pink Pastel */
+  --color-pink-light: #fce7f3;
+  --color-amber: #facc15;        /* Banana Cream Gold Pastel */
+  --color-amber-light: #fef9c3;
+  --color-rose: #fb7185;         /* Soft Coral Rose */
+  --color-rose-light: #ffe4e6;
+  --color-teal: #2dd4bf;         /* Mint Sorbet Teal */
+  --color-teal-light: #ccfbf1;
+  --color-peach: #fb923c;        /* Peach Sorbet */
+  --color-peach-light: #ffedd5;
+  --gantt-bar-height: 22px;
+
+  /* LMS 16 Canonical Defaults */
+  --lms-glow-today: #38bdf8;
+  --lms-glow-today-radius: 8px;
+  --lms-glow-active-cell: #c084fc;
+  --lms-gridline-width: 1px;
+  --day-color-urgent: #f43f5e;
+  --day-color-tone-a: #0284c7;
+  --day-color-tone-b: #7c3aed;
+  --day-color-sun: #059669;
+}
+
+/* Dark Theme Variables (Luminescent Deep Slate Planner) */
+:root,
+:root.theme-dark,
+:root.dark-theme {
+  --bg-app: #080c14;
+  --bg-header: #0d1424;
+  --bg-card: #111a2e;
+  --card-bg: #111a2e;
+  --bg-surface: #111a2e;
+  --bg-subtle: #0b1222;
+  --bg-hover: #16223b;
+  --bg-card-hover: #16223b;
+  --bg-cell-empty: rgba(255, 255, 255, 0.015);
+  --bg-cell-filled: rgba(255, 255, 255, 0.04);
+  --border-color: rgba(255, 255, 255, 0.09);
+  --border-table: rgba(255, 255, 255, 0.07);
+  --text-primary: #f8fafc;
+  --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --bg-modal: #0f172a;
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* Light Theme Variables (365 Work & Study Plan - Warm Paper Aesthetic) */
+:root.theme-light,
+:root.light-theme {
+  --bg-app: #fbf9f5;
+  --bg-header: #ffffff;
+  --bg-card: #ffffff;
+  --card-bg: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f7f4ec;
+  --bg-hover: #efeadf;
+  --bg-card-hover: #fdfcf9;
+  --bg-cell-empty: #ffffff;
+  --bg-cell-filled: #faf8f3;
+  --border-color: #ede8de;
+  --border-table: #f2eee6;
+  --text-primary: #2d3748;
+  --text-main: #2d3748;
+  --text-secondary: #4a5568;
+  --text-muted: #64748b;
+  --bg-modal: #ffffff;
+  --shadow-card: 0 4px 18px rgba(160, 140, 120, 0.07);
+}

@@ -1,0 +1,5 @@
+/* Modularized CSS Barrel (preserves exact cascade order, <=480 lines/partial) */
+@import './excel/excel-part-1.css';
+@import './excel/excel-part-2.css';
+@import './excel/excel-part-3.css';
+@import './excel/excel-part-4.css';

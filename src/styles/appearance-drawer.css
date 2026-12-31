@@ -1,0 +1,7 @@
+/* Modularized CSS Barrel (preserves exact cascade order, <=480 lines/partial) */
+@import './appearance/appearance-part-1.css';
+@import './appearance/appearance-part-2.css';
+@import './appearance/appearance-part-3.css';
+@import './appearance/appearance-part-4.css';
+@import './appearance/appearance-part-5.css';
+@import './appearance/appearance-part-6.css';

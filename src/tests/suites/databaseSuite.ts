@@ -1,0 +1,258 @@
+import { applyChange, makeChange, rebaseIntent, replay, changeOverride, type Entry } from '../../services/planChanges';
+import { DailyBackups } from '../../../electron/backups';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { mock } from 'node:test';
+import { AppDatabase, PLAN_FILENAME, recoverProfile } from '../../../electron/db';
+import { previewPlan, readPlan, validateBackupSchema } from '../../services/planSchema';
+import { DEFAULT_AREAS, DEFAULT_CATEGORIES, DEFAULT_SCHEDULES } from '../../utils/defaults';
+import type { GridTask } from '../../types/domain';
+import { test } from '../testHarness';
+
+const task: GridTask = {
+  id: 'one', title: 'Công việc', dayType: 'thu', weekNumber: 53, year: 2026, rowIndex: 24,
+  dateStr: '2026-12-31', categoryId: 'cat-dev', isCompleted: false, startTime: '08:00',
+  endTime: '09:00', orderIndex: 1, customLeadMinutes: 0, createdAt: '2026-12-31T00:00:00Z',
+};
+const plan = { areas: DEFAULT_AREAS, categories: DEFAULT_CATEGORIES, tasks: [task], schedules: DEFAULT_SCHEDULES };
+
+function fixture(run: (folder: string, file: string) => void) {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'dailyplan-test-'));
+  try {
+    run(folder, path.join(folder, PLAN_FILENAME));
+  } finally {
+    mock.restoreAll();
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+export async function runDatabaseSuite() {
+  await test('B1 task, points and manual progress persist in one rename, or all stay unchanged', () => fixture((dir, file) => {
+    const cat = { ...DEFAULT_CATEGORIES.find(c => c.id === task.categoryId)!, goalType: 'numeric' as const,
+      currentValue: 4, targetValue: 5, isChecked: false };
+    fs.writeFileSync(file, JSON.stringify({ ...plan, categories: [cat] }));
+    const db = new AppDatabase(dir);
+    const first = db.getFullBackup();
+    const change = makeChange(first, { title: 'Xong', actionType: 'toggle_complete',
+      put: { tasks: [{ ...task, isCompleted: true }] } });
+    const denied = mock.method(fs, 'renameSync', () => { throw new Error('denied'); });
+    assert.throws(() => db.commitChange(change), /denied/);
+    denied.mock.restore();
+    assert.deepEqual(db.getFullBackup(), first);
+    assert.deepEqual(new AppDatabase(dir).getFullBackup(), first);
+    const rename = mock.method(fs, 'renameSync');
+    db.commitChange(change);
+    assert.equal(rename.mock.callCount(), 1);
+    assert.equal(db.getCategories()[0].currentValue, 5);
+    assert.ok(db.getCategories()[0].isChecked);
+    assert.ok(new AppDatabase(dir).getAllTasks()[0].isCompleted);
+    assert.throws(() => db.commitChange(change), /Dữ liệu đã đổi/);
+    const undo = replay(db.getFullBackup(), [{ change } as Entry], true);
+    db.commitChange(undo);
+    assert.deepEqual(new AppDatabase(dir).getFullBackup(), first);
+  }));
+
+  await test('B3 clear, redo delete and reverse ordered multi-step undo preserve linked rows', () => {
+    const rename = makeChange(plan, { title: 'Sửa', actionType: 'update', put: { tasks: [{ ...task, title: 'Mới' }] } });
+    const edited = applyChange(plan, rename);
+    const remove = makeChange(edited, { title: 'Xóa', actionType: 'clear', remove: { tasks: [task.id] } });
+    const cleared = applyChange(edited, remove);
+    const entries = [remove, rename].map(change => ({ change } as Entry));
+    assert.deepEqual(applyChange(cleared, replay(cleared, entries, true)), plan);
+    assert.deepEqual(applyChange(plan, replay(plan, [...entries].reverse(), false)), cleared);
+    assert.throws(() => replay(plan, entries, false));
+    const unlinked = makeChange(plan, { title: 'Bỏ nhóm', actionType: 'delete', remove: { categories: [task.categoryId] } });
+    assert.equal(applyChange(plan, unlinked).tasks[0].categoryId, '');
+    assert.throws(() => applyChange(plan, makeChange(plan, { title: 'Dán', actionType: 'paste',
+      put: { tasks: [{ ...task, id: 'two' }] } })));
+  });
+
+  await test('C1 an absence in the same ISO week of another year survives editing and undo', () => {
+    const schedule = DEFAULT_SCHEDULES[0];
+    const subjectId = schedule.subjects[0].id;
+    const absent = { subjectId, weekNumber: 2, year: 2026, status: 'absent_personal' as const };
+    const one = changeOverride(schedule, subjectId, 2, 2026, absent);
+    const two = changeOverride(one, subjectId, 2, 2027, { ...absent, year: 2027 });
+    assert.equal(two.subjects[0].absentCount, 2);
+    assert.deepEqual(changeOverride(two, subjectId, 2, 2027, null), one);
+  });
+
+  await test('Queued checkbox edits preserve a pending title, and never resurrect deleted work', () => {
+    const current = { ...plan, tasks: [{ ...task, title: 'Sau khi nhập' }] };
+    const intent = { title: 'Đánh dấu', actionType: 'toggle_complete' as const, put: { tasks: [{ ...task, isCompleted: true }] } };
+    const merged = rebaseIntent(intent, plan, current);
+    assert.equal(merged.put?.tasks?.[0].title, 'Sau khi nhập');
+    assert.equal(merged.put?.tasks?.[0].isCompleted, true);
+    assert.throws(() => rebaseIntent(intent, plan, { ...plan, tasks: [] }));
+  });
+
+  await test('T02 keeps fourteen verified days, ignores unrelated files and skips duplicate wake events', () => fixture((dir, file) => {
+    fs.writeFileSync(file, JSON.stringify(plan));
+    const db = new AppDatabase(dir);
+    const backups = new DailyBackups(db, dir);
+    const start = new Date(2026, 5, 1, 8);
+    const { directory, lastSuccess, error } = backups.run(start);
+    assert.equal(error, undefined);
+    assert.equal(lastSuccess, start.toISOString());
+    const stranger = path.join(directory, 'dailyplan_auto_2026-05-01.json');
+    const unrelated = path.join(directory, 'dailyplan_auto_other.json');
+    fs.writeFileSync(stranger, '{}');
+    fs.writeFileSync(unrelated, 'keep');
+    const link = path.join(directory, 'dailyplan_auto_2026-04-01.json');
+    fs.linkSync(stranger, link);
+    assert.equal(backups.run(new Date(2026, 5, 1, 15)).lastSuccess, lastSuccess);
+    for (let day = 2; day <= 16; day++) assert.ok(!backups.run(new Date(2026, 5, day, 0, 1)).error);
+    const files = fs.readdirSync(directory).filter(n => n.startsWith('dailyplan_auto_2026-06')).sort();
+    assert.equal(files.length, 14);
+    assert.equal(files[0], 'dailyplan_auto_2026-06-03.json');
+    assert.equal(files[13], 'dailyplan_auto_2026-06-16.json');
+    assert.deepEqual(readPlan(JSON.parse(fs.readFileSync(path.join(directory, files[0]), 'utf8'))), plan);
+    assert.equal(fs.readFileSync(stranger, 'utf8'), '{}');
+    assert.equal(fs.readFileSync(unrelated, 'utf8'), 'keep');
+    assert.ok(fs.existsSync(link));
+    const other = path.join(dir, 'selected');
+    fs.mkdirSync(other);
+    assert.equal(backups.choose(other).directory, path.join(fs.realpathSync.native(other), 'DailyPlan-Auto'));
+    assert.ok(new DailyBackups(db, dir).run().custom);
+  }));
+
+  await test('T02 failed daily write preserves the previous success and supports retry', () => fixture((dir, file) => {
+    fs.writeFileSync(file, JSON.stringify(plan));
+    const backups = new DailyBackups(new AppDatabase(dir), dir);
+    const first = backups.run(new Date(2026, 11, 31, 23));
+    const fail = mock.method(fs, 'renameSync', () => { throw new Error('EACCES'); });
+    const date = new Date(2027, 0, 1, 3);
+    const failed = backups.run(date);
+    fail.mock.restore();
+    assert.match(failed.error ?? '', /EACCES/);
+    assert.equal(failed.lastSuccess, first.lastSuccess);
+    assert.equal(fs.readdirSync(first.directory).length, 1);
+    assert.equal(backups.run(date).lastSuccess, date.toISOString());
+    assert.equal(fs.readdirSync(first.directory).length, 2);
+  }));
+
+  await test('Only a new profile starts empty. A pending file requires recovery', () => fixture((dir, file) => {
+    fs.writeFileSync(file + '.tmp', 'interrupted');
+    assert.throws(() => new AppDatabase(dir), /dở dang/);
+    assert.ok(!fs.existsSync(file));
+    fs.unlinkSync(file + '.tmp');
+    assert.deepEqual(new AppDatabase(dir).getAllTasks(), []);
+    assert.deepEqual(new AppDatabase(dir).getSchedules(), []);
+  }));
+
+  await test('Unreadable or malformed data stays byte-identical and recovery preserves it separately', () => fixture((dir, file) => {
+    for (const raw of ['{bad', '{"areas":[]}', JSON.stringify({ ...plan, tasks: [{ id: 'one' }] })]) {
+      fs.writeFileSync(file, raw);
+      assert.throws(() => new AppDatabase(dir));
+      assert.equal(fs.readFileSync(file, 'utf8'), raw);
+    }
+    const before = fs.readFileSync(file);
+    const denied = mock.method(fs, 'readFileSync', () => { throw new Error('EACCES'); });
+    assert.throws(() => new AppDatabase(dir), /EACCES/);
+    denied.mock.restore();
+    recoverProfile(dir, plan);
+    const [copy] = fs.readdirSync(path.join(dir, 'recovery'));
+    assert.deepEqual(fs.readFileSync(path.join(dir, 'recovery', copy)), before);
+    assert.deepEqual(new AppDatabase(dir).getFullBackup(), plan);
+  }));
+
+  for (const op of ['openSync', 'writeFileSync', 'fsyncSync', 'closeSync', 'renameSync'] as const) {
+    await test('A failed ' + op + ' leaves RAM, original bytes and reloaded tasks unchanged', () => fixture((dir, file) => {
+      const db = new AppDatabase(dir);
+      db.saveGridTask(task);
+      const before = fs.readFileSync(file);
+      const close = fs.closeSync;
+      const fail = mock.method(fs, op, (...args: unknown[]) => {
+        if (op === 'closeSync') close(Number(args[0]));
+        throw new Error('test failure');
+      });
+      assert.throws(() => db.moveGridTask('one', 'fri', 1), /test failure/);
+      fail.mock.restore();
+      assert.deepEqual(db.getAllTasks(), [task]);
+      assert.deepEqual(fs.readFileSync(file), before);
+      assert.deepEqual(new AppDatabase(dir).getAllTasks(), [task]);
+      assert.deepEqual(fs.readdirSync(dir), [PLAN_FILENAME]);
+    }));
+  }
+
+  await test('Legacy placeholders convert once, before confirmation the bytes stay intact', () => fixture((dir, file) => {
+    const old = { ...plan, tasks: [{ ...task, startTime: '--:--', endTime: '--:--' }] };
+    const original = JSON.stringify(old);
+    fs.writeFileSync(file, original);
+    assert.throws(() => new AppDatabase(dir));
+    const preview = previewPlan(old);
+    assert.equal(preview.normalized, 1);
+    assert.deepEqual(preview.plan.tasks, [{ ...task, startTime: '', endTime: '' }]);
+    assert.equal(previewPlan(preview.plan).normalized, 0);
+    assert.equal(JSON.stringify(old), original);
+    assert.equal(fs.readFileSync(file, 'utf8'), original);
+    recoverProfile(dir, preview.plan);
+    const recovery = path.join(dir, 'recovery');
+    assert.equal(fs.readFileSync(path.join(recovery, fs.readdirSync(recovery)[0]), 'utf8'), original);
+    assert.deepEqual(new AppDatabase(dir).getFullBackup(), preview.plan);
+    assert.throws(() => previewPlan({ ...old, tasks: [...old.tasks, ...old.tasks] }));
+  }));
+  await test('Restore rejects bad payloads, including false dates, duplicate IDs and unsupported versions', () => {
+    assert.deepEqual(readPlan(readPlan(plan)), plan);
+    assert.deepEqual(readPlan({ ...plan, schedules: undefined }, plan), plan);
+    assert.deepEqual(readPlan({ ...plan, schedules: [] }, plan).schedules, []);
+    for (const invalid of [
+      { version: '3.0' }, { tasks: [task, task] }, { tasks: [task, { ...task, id: 'duplicate-slot' }] }, { tasks: [{ id: 'one' }] }, { categories: [] },
+      { tasks: [{ ...task, title: ' ' }] }, { tasks: [{ ...task, weekNumber: 54 }] },
+      { tasks: [{ ...task, dateStr: '2026-02-31' }] }, { tasks: [{ ...task, startTime: '27:00' }] },
+      { tasks: [{ ...task, rowIndex: -1 }] }, { tasks: [{ ...task, customLeadMinutes: 181 }] },
+      { schedules: [{ ...DEFAULT_SCHEDULES[0], subjects: [{}] }] }, { appearanceSettings: [] },
+      { appearanceSettings: { weekDisplayMode: ['iso'] } },
+      { schedules: [{ ...DEFAULT_SCHEDULES[0], weekScheduleOverrides: { 53: [
+        { subjectId: DEFAULT_SCHEDULES[0].subjects[0].id, weekNumber: 53, year: 2027, status: 'absent_personal' },
+      ] } }] },
+    ]) assert.equal(validateBackupSchema({ ...plan, ...invalid }), false);
+  });
+
+  await test('Import requires verified backup, checks stale previews and supports rollback after restart', () => fixture((dir, file) => {
+    const db = new AppDatabase(dir);
+    const first = db.getFullBackup();
+    db.saveGridTask({ ...task, title: 'Cũ' });
+    const original = fs.readFileSync(file);
+    assert.throws(() => db.importFullBackup(plan, first), /đã đổi/);
+    const fail = mock.method(fs, 'fsyncSync', () => { throw new Error('full'); });
+    assert.throws(() => db.importFullBackup(plan), /full/);
+    fail.mock.restore();
+    assert.deepEqual(fs.readFileSync(file), original);
+    const backup = db.importFullBackup(plan);
+    assert.deepEqual(fs.readFileSync(backup), original);
+    const reopened = new AppDatabase(dir);
+    assert.deepEqual(reopened.getFullBackup(), plan);
+    reopened.importFullBackup(JSON.parse(fs.readFileSync(backup, 'utf8')));
+    assert.equal(new AppDatabase(dir).getAllTasks()[0].title, 'Cũ');
+  }));
+
+  await test('A read error after import locks the profile instead of allowing a stale write', () => fixture((dir, file) => {
+    const db = new AppDatabase(dir);
+    const read = fs.readFileSync;
+    let reads = 0;
+    const fail = mock.method(fs, 'readFileSync', (...args: Parameters<typeof read>) => {
+      if (args[0] === file && ++reads === 2) throw new Error('test read failure');
+      return read(...args);
+    });
+    assert.throws(() => db.importFullBackup(plan), /Đã thay tệp/);
+    fail.mock.restore();
+    assert.throws(() => db.saveGridTask({ ...task, title: 'Stale' }), /Tạm dừng ghi/);
+    assert.deepEqual(new AppDatabase(dir).getAllTasks(), [task]);
+  }));
+
+  await test('100 changes take one synced replacement, and no partial updates survive a bad item', () => fixture(dir => {
+    const db = new AppDatabase(dir);
+    const rename = mock.method(fs, 'renameSync');
+    const sync = mock.method(fs, 'fsyncSync');
+    const tasks = Array.from({ length: 100 }, (_, i) => ({ ...task, id: 't' + i, rowIndex: i }));
+    db.saveBatchTasks(tasks);
+    assert.throws(() => db.saveBatchTasks([{ ...tasks[0], title: 'Changed' }, { ...tasks[1], title: '' }]));
+    assert.equal(sync.mock.callCount(), 1);
+    assert.equal(rename.mock.callCount(), 1);
+    assert.deepEqual(db.getAllTasks(), tasks);
+    assert.deepEqual(new AppDatabase(dir).getAllTasks(), tasks);
+  }));
+}

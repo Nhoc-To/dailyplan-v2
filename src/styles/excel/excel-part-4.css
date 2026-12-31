@@ -1,0 +1,350 @@
+.history-card-desc {
+  font-size: 0.73rem;
+  color: var(--text-secondary, #64748b);
+  margin: 0;
+  line-height: 1.4;
+}
+
+body.theme-dark .history-card-desc {
+  color: #94a3b8;
+}
+
+.history-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 3px;
+}
+
+.btn-history-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.70rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: rgba(2, 132, 199, 0.1);
+  color: #0284c7;
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+body.theme-dark .btn-history-undo {
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.btn-history-undo:hover {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+  transform: scale(1.02);
+}
+
+body.theme-dark .btn-history-undo:hover {
+  background: #38bdf8;
+  color: #0f172a;
+  border-color: #38bdf8;
+  transform: scale(1.02);
+}
+
+.formula-bar-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-subtle, #f8fafc);
+  border: 1px solid var(--border-color, #ede8de);
+  border-radius: 6px;
+  padding: 2px 8px;
+  height: 28px;
+}
+
+body.theme-dark .formula-bar-container {
+  background: var(--bg-subtle, #0b0f19);
+  border-color: var(--border-color, #1e293b);
+}
+
+.formula-name-box {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-muted, #64748b);
+  border-right: 1px solid var(--border-color, #ede8de);
+  padding-right: 8px;
+  white-space: nowrap;
+  font-family: var(--font-mono, monospace);
+}
+
+body.theme-dark .formula-name-box {
+  color: #94a3b8;
+  border-right-color: #1e293b;
+}
+
+.formula-fx-symbol {
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-style: italic;
+  color: #0284c7;
+  user-select: none;
+}
+
+body.theme-dark .formula-fx-symbol {
+  color: #38bdf8;
+}
+
+.formula-cat-select {
+  height: 22px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #ede8de);
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-main, #1e293b);
+  padding: 0 4px;
+  outline: none;
+  cursor: pointer;
+  max-width: 110px;
+}
+
+body.theme-dark .formula-cat-select {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.formula-time-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.70rem;
+  color: var(--text-muted);
+}
+
+.formula-time-input,
+.formula-time-select {
+  width: 58px;
+  height: 22px;
+  text-align: center;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #ede8de);
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-main, #1e293b);
+  outline: none;
+  cursor: pointer;
+}
+
+body.theme-dark .formula-time-input,
+body.theme-dark .formula-time-select {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.formula-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.78rem;
+  color: var(--text-main, #1e293b);
+  font-family: var(--font-main, sans-serif);
+}
+
+.btn-formula-clear {
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #94a3b8);
+  cursor: pointer;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.btn-formula-clear:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+body.theme-dark .formula-input {
+  color: #f8fafc;
+}
+
+/* Border Dropdown Popover */
+.border-dropdown-wrapper {
+  position: relative;
+}
+
+.border-popover-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 220px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #ede8de);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 300;
+}
+
+body.theme-dark .border-popover-menu {
+  background: var(--bg-card, #131b2e);
+  border-color: var(--border-color, #1e293b);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.border-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-main, #1e293b);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.1s ease;
+}
+
+body.theme-dark .border-option-btn {
+  color: #f1f5f9;
+}
+
+.border-option-btn:hover,
+.border-option-btn.active {
+  background: var(--bg-hover, #f1f5f9);
+  color: #0284c7;
+}
+
+body.theme-dark .border-option-btn:hover,
+body.theme-dark .border-option-btn.active {
+  background: #1e2b48;
+  color: #38bdf8;
+}
+
+/* 5. Multi-Screen PDF Export Modal */
+.pdf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+  animation: fadeInModal 0.15s ease;
+}
+
+.pdf-modal-card {
+  width: 440px;
+  max-width: 92vw;
+  background: var(--bg-card, #ffffff);
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-color, #ede8de);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+body.theme-dark .pdf-modal-card {
+  background: #131b2e;
+  border-color: #1e293b;
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.pdf-modal-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color, #ede8de);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-header, #ffffff);
+}
+
+body.theme-dark .pdf-modal-header {
+  background: #0f172a;
+  border-bottom-color: #1e293b;
+}
+
+.pdf-modal-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-main, #1e293b);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.theme-dark .pdf-modal-title {
+  color: #f8fafc;
+}
+
+.pdf-modal-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pdf-screen-select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pdf-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #ede8de);
+  background: var(--bg-subtle, #f8fafc);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main, #1e293b);
+}
+
+body.theme-dark .pdf-checkbox-row {
+  background: #0b0f19;
+  border-color: #1e293b;
+  color: #f1f5f9;
+}
+
+.pdf-checkbox-row input[type="checkbox"] {
+  accent-color: #0284c7;
+  cursor: pointer;
+}
+
+.pdf-modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border-color, #ede8de);
+  background: var(--bg-subtle, #f8fafc);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+body.theme-dark .pdf-modal-footer {
+  background: #0f172a;
+  border-top-color: #1e293b;
+}

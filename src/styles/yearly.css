@@ -1,0 +1,5 @@
+/* Modularized CSS Barrel (preserves exact cascade order, <=480 lines/partial) */
+@import './yearly/yearly-part-1.css';
+@import './yearly/yearly-part-2.css';
+@import './yearly/yearly-part-3.css';
+@import './yearly/yearly-part-4.css';

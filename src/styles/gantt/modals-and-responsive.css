@@ -1,0 +1,426 @@
+.gantt-sch-teacher-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt-sch-note-row {
+  font-size: 0.68rem;
+  font-style: italic;
+  color: var(--text-muted, #64748b);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gantt-sch-online-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.70rem;
+  line-height: 1.2;
+}
+
+.gantt-sch-online-link {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #2563eb;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  padding: 1px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+body.theme-dark .gantt-sch-online-link {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+.gantt-sch-online-link:hover {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+/* Regular Task Container & Elements */
+.gantt-task-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.gantt-task-compact-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 0 2px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.event-box-title-compact {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.event-box-time-tag-compact {
+  font-size: 0.64rem;
+  font-weight: 600;
+  opacity: 0.85;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.event-box-category-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 85px;
+  flex-shrink: 0;
+}
+
+.event-box-meta-footer {
+  margin-top: auto;
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+}
+
+.event-box-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  line-height: 1.25;
+  width: 100%;
+}
+
+.gantt-event-box.is-medium .event-box-title {
+  font-size: 0.92rem;
+  line-height: 1.28;
+}
+
+.gantt-event-box.is-large .event-box-title {
+  font-size: 1.00rem;
+  font-weight: 700;
+  -webkit-line-clamp: 3;
+  line-height: 1.32;
+}
+
+.gantt-event-box.is-huge .event-box-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  -webkit-line-clamp: 4;
+  line-height: 1.36;
+}
+
+.event-box-time-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.88;
+  line-height: 1;
+}
+
+.gantt-event-box.is-large .event-box-time-tag,
+.gantt-event-box.is-huge .event-box-time-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Daily Recurring Task Toggle & Badges
+   ========================================================================== */
+.chip-repeat-icon,
+.event-box-repeat-icon {
+  flex-shrink: 0;
+  display: inline-block;
+  margin-right: 2px;
+  animation: pulse-repeat 3s infinite ease-in-out;
+}
+
+@keyframes pulse-repeat {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+/* Direct Inline Task Input Box on Timeline */
+.gantt-event-draft {
+  position: absolute;
+  border: 1.5px dashed var(--color-blue, #38bdf8) !important;
+  background: rgba(56, 189, 248, 0.2) !important;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  animation: draftPulse 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes draftPulse {
+  from { border-color: #0284c7; box-shadow: 0 0 6px rgba(2, 132, 199, 0.3); }
+  to { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.5); }
+}
+
+.gantt-inline-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--text-main, #f8fafc);
+  padding: 0 4px;
+}
+
+body.theme-light .gantt-inline-input {
+  color: #0f172a;
+}
+
+/* ==========================================================================
+   Gantt Drag & Drop Drop Indicator (Dashed Border Ghost Box)
+   ========================================================================== */
+.gantt-drop-ghost-box {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  border: 2px dashed #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 45;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  animation: ghostDropPulse 1.2s infinite ease-in-out;
+  transition: top 0.06s ease, height 0.06s ease;
+}
+
+@keyframes ghostDropPulse {
+  0%, 100% {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+  }
+  50% {
+    border-color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.28);
+  }
+}
+
+.ghost-box-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.ghost-box-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #38bdf8;
+  letter-spacing: 0.2px;
+}
+
+.ghost-box-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Gantt Multi-selection & Completed Strikethrough
+   ========================================================================== */
+.gantt-event-box.box-selected {
+  outline: 2px solid #38bdf8 !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.65) !important;
+  z-index: 25 !important;
+}
+
+.gantt-none-chip.chip-selected {
+  outline: 2px solid #38bdf8 !important;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55) !important;
+}
+
+.gantt-event-box.is-keyboard-focused,
+.gantt-none-chip.is-keyboard-focused {
+  outline: 2px solid #06b6d4 !important;
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.75) !important;
+  z-index: 30 !important;
+}
+
+.gantt-day-column.is-focused-col {
+  background-color: rgba(6, 182, 212, 0.025);
+}
+
+.gantt-day-column.is-focused-col .gantt-day-header {
+  border-bottom: 2px solid #06b6d4;
+}
+
+.gantt-event-box.box-completed {
+  opacity: 0.55;
+  filter: grayscale(20%);
+}
+
+.gantt-event-box.box-completed .event-box-title,
+.gantt-none-chip .none-chip-title.text-strikethrough {
+  text-decoration: line-through !important;
+  text-decoration-color: currentColor !important;
+  text-decoration-thickness: 1.5px !important;
+}
+
+
+
+
+
+/* ==========================================================================
+   Real-Time Now Line Indicator (Gantt Notion Calendar / Linear Style)
+   ========================================================================== */
+.gantt-time-axis-col {
+  position: relative;
+}
+
+.gantt-time-axis-now-marker {
+  position: absolute;
+  right: 2px;
+  transform: translateY(-50%);
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.60rem;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  z-index: 15;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 6px rgba(239, 68, 68, 0.6);
+  letter-spacing: 0.2px;
+  pointer-events: none;
+}
+
+.gantt-now-line-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 22;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  transform: translateY(-50%);
+}
+
+.gantt-now-line-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.9), 0 0 0 2px rgba(255, 255, 255, 0.3);
+  margin-left: -4px;
+  flex-shrink: 0;
+  animation: nowDotPulse 1.6s infinite ease-in-out;
+}
+
+.gantt-now-line-bar {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, #ef4444 0%, rgba(239, 68, 68, 0.65) 100%);
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+}
+
+.gantt-now-line-badge {
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #ef4444;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-right: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  letter-spacing: 0.3px;
+  pointer-events: auto;
+}
+
+.now-line-pulse-dot {
+  animation: nowDotPulse 1.6s infinite ease-in-out;
+}
+
+@keyframes nowDotPulse {
+  0%, 100% {
+    transform: scale(0.85);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 1;
+  }
+}
+
+/* Stage 5: Working hours night-task pill & dense cluster (>=3 overlapping) hover expand */
+.gantt-night-hidden-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.16);
+  color: #f59e0b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.gantt-night-hidden-pill:hover {
+  background: rgba(245, 158, 11, 0.28);
+}
+
+.gantt-event-box.is-dense-cluster {
+  transition: min-width 0.14s ease, box-shadow 0.14s ease, z-index 0s;
+}
+
+.gantt-event-box.is-dense-cluster:hover,
+.gantt-event-box.is-dense-cluster:focus-visible {
+  z-index: 50 !important;
+  min-width: 180px !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38) !important;
+}
+
+.gantt-event-box.is-dense-cluster.is-right-anchored:hover,
+.gantt-event-box.is-dense-cluster.is-right-anchored:focus-visible {
+  left: auto !important;
+  right: 0 !important;
+}

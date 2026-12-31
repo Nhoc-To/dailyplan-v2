@@ -1,0 +1,3 @@
+/* Modularized CSS Barrel (preserves exact cascade order, <=480 lines/partial) */
+@import './notifications/notifications-part-1.css';
+@import './notifications/notifications-part-2.css';

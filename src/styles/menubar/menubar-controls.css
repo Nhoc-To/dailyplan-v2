@@ -1,0 +1,247 @@
+/* --- Right Section: Quick Tool Icons & Window Controls --- */
+.vscode-menu-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+}
+
+/* --- Window Control Buttons (Ẩn, Toàn màn, Tắt) --- */
+.vscode-window-controls {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  margin-left: 6px;
+  -webkit-app-region: no-drag;
+}
+
+.win-ctrl-btn {
+  width: 46px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease;
+  padding: 0;
+  border-radius: 0;
+}
+
+body.theme-light .win-ctrl-btn {
+  color: #475569;
+}
+
+.win-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+body.theme-light .win-ctrl-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: #0f172a;
+}
+
+.win-ctrl-btn.close:hover {
+  background: #e81123 !important;
+  color: #ffffff !important;
+}
+
+.vscode-tool-group {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  padding: 1px;
+}
+
+body.theme-light .vscode-tool-group {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.vscode-icon-btn {
+  width: 22px;
+  height: 20px;
+  border-radius: 3px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+body.theme-light .vscode-icon-btn {
+  color: #64748b;
+}
+
+.vscode-icon-btn:hover,
+.vscode-icon-btn.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+body.theme-light .vscode-icon-btn:hover,
+body.theme-light .vscode-icon-btn.active {
+  background: rgba(0, 0, 0, 0.07);
+  color: #0f172a;
+}
+
+.vscode-v-divider {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 2px;
+}
+
+body.theme-light .vscode-v-divider {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.vscode-lms-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 11px;
+  font-weight: 500;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+body.theme-light .vscode-lms-btn {
+  border-color: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.03);
+  color: #4b5563;
+}
+
+.vscode-lms-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+body.theme-light .vscode-lms-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #0f172a;
+}
+
+.vscode-lms-btn.active {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+body.theme-light .vscode-lms-btn.active {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: #0284c7;
+  color: #0284c7;
+}
+
+/* --- Window Controls (Minimize, Maximize, Close) --- */
+.vscode-window-controls {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin-left: 8px;
+  -webkit-app-region: no-drag;
+}
+
+.win-ctrl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.1s ease, color 0.1s ease;
+  outline: none;
+  -webkit-app-region: no-drag;
+}
+
+body.theme-light .win-ctrl-btn {
+  color: #4b5563;
+}
+
+.win-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+body.theme-light .win-ctrl-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: #0f172a;
+}
+
+.win-ctrl-btn.close:hover {
+  background: #e81123 !important;
+  color: #ffffff !important;
+}
+
+/* History Pill Button */
+.vscode-history-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--bg-subtle, rgba(255, 255, 255, 0.05));
+  color: var(--text-muted, #94a3b8);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  -webkit-app-region: no-drag;
+}
+
+body.theme-light .vscode-history-pill-btn {
+  border-color: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.04);
+  color: #475569;
+}
+
+.vscode-history-pill-btn:hover {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+body.theme-light .vscode-history-pill-btn:hover {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: #0284c7;
+  color: #0284c7;
+}
+
+/* Responsive adjustment: hide command center text on narrow viewports */
+@media (max-width: 950px) {
+  .vscode-command-center {
+    min-width: 200px;
+  }
+  .command-subtitle,
+  .command-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .vscode-command-center {
+    display: none;
+  }
+}
+

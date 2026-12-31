@@ -1,0 +1,487 @@
+/* ==========================================================================
+   Amie & Notion Soft Pastel Theme (Surface Tints & Micro-Aesthetics)
+   ========================================================================== */
+
+/* 1. Light Theme Day Cell Surface Tints & Header Accents (Alternating Clean Palette) */
+.theme-light .day-cell-urgent {
+  background-color: var(--bg-card);
+  border-color: color-mix(in srgb, var(--day-color-urgent, #f43f5e) 30%, var(--border-color));
+}
+.theme-light .day-cell-urgent:hover {
+  border-color: var(--day-color-urgent, #f43f5e);
+}
+.theme-light .day-cell-urgent .day-header-container,
+.theme-light .special-urgent-cell .special-header-container {
+  background: var(--bg-card) !important;
+  border-bottom: 1px solid var(--border-table);
+  border-top: 3.5px solid var(--day-color-urgent, #f43f5e) !important;
+}
+
+/* Tone A: Soft Sky Blue (Thứ 2, Thứ 4, Thứ 6) */
+.theme-light .day-cell-mon,
+.theme-light .day-cell-wed,
+.theme-light .day-cell-fri {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+}
+.theme-light .day-cell-mon:hover,
+.theme-light .day-cell-wed:hover,
+.theme-light .day-cell-fri:hover {
+  border-color: var(--day-color-tone-a, #0284c7);
+}
+.theme-light .day-cell-mon .day-header-container,
+.theme-light .day-cell-wed .day-header-container,
+.theme-light .day-cell-fri .day-header-container {
+  background: var(--bg-card) !important;
+  border-bottom: 1px solid var(--border-table);
+  border-top: 3.5px solid var(--day-color-tone-a, #0284c7) !important;
+}
+
+/* Tone B: Soft Lavender (Thứ 3, Thứ 5, Thứ 7) */
+.theme-light .day-cell-tue,
+.theme-light .day-cell-thu,
+.theme-light .day-cell-sat {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+}
+.theme-light .day-cell-tue:hover,
+.theme-light .day-cell-thu:hover,
+.theme-light .day-cell-sat:hover {
+  border-color: var(--day-color-tone-b, #7c3aed);
+}
+.theme-light .day-cell-tue .day-header-container,
+.theme-light .day-cell-thu .day-header-container,
+.theme-light .day-cell-sat .day-header-container {
+  background: var(--bg-card) !important;
+  border-bottom: 1px solid var(--border-table);
+  border-top: 3.5px solid var(--day-color-tone-b, #7c3aed) !important;
+}
+
+/* Sunday: Fresh Mint (Chủ Nhật) */
+.theme-light .day-cell-sun {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+}
+.theme-light .day-cell-sun:hover {
+  border-color: var(--day-color-sun, #059669);
+}
+.theme-light .day-cell-sun .day-header-container {
+  background: var(--bg-card) !important;
+  border-bottom: 1px solid var(--border-table);
+  border-top: 3.5px solid var(--day-color-sun, #059669) !important;
+}
+
+/* Day Header Container & Title Layout */
+.day-header-container {
+  padding: 6px 8px;
+  background: var(--bg-card);
+}
+.day-header-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+.day-header-title-left {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.day-header-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.day-header-date {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.day-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.day-header-badge {
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Day Footer Progress Bar */
+.day-cell-footer-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-top: 1px solid var(--border-table);
+  background: var(--bg-card);
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.day-footer-track {
+  flex: 1;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.day-footer-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+.day-cell-mon .day-footer-fill,
+.day-cell-wed .day-footer-fill,
+.day-cell-fri .day-footer-fill {
+  background: var(--day-color-tone-a, #0284c7);
+}
+.day-cell-tue .day-footer-fill,
+.day-cell-thu .day-footer-fill,
+.day-cell-sat .day-footer-fill {
+  background: var(--day-color-tone-b, #7c3aed);
+}
+.day-cell-sun .day-footer-fill {
+  background: var(--day-color-sun, #059669);
+}
+.day-cell-urgent .day-footer-fill {
+  background: var(--day-color-urgent, #f43f5e);
+}
+
+.day-cell-mon .day-footer-percent-text,
+.day-cell-wed .day-footer-percent-text,
+.day-cell-fri .day-footer-percent-text {
+  color: var(--day-color-tone-a, #0284c7);
+}
+.day-cell-tue .day-footer-percent-text,
+.day-cell-thu .day-footer-percent-text,
+.day-cell-sat .day-footer-percent-text {
+  color: var(--day-color-tone-b, #7c3aed);
+}
+.day-cell-sun .day-footer-percent-text {
+  color: var(--day-color-sun, #059669);
+}
+.day-cell-urgent .day-footer-percent-text {
+  color: var(--day-color-urgent, #f43f5e);
+}
+
+/* 2. Light Theme Component Overrides */
+.theme-light .grid-cell-card {
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.theme-light .day-cell-card .grid-sheet-wrapper {
+  background: transparent;
+}
+
+.theme-light .metric-box {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.theme-light .mini-calendar-wrapper {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+.theme-light .btn-page-tab {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.theme-light .btn-page-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+
+.theme-light .btn-page-tab.tab-active {
+  background: var(--bg-card);
+  color: var(--accent-color, #0284c7);
+  border: 1.5px solid var(--accent-color, #38bdf8);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent-color, #38bdf8) 24%, transparent);
+}
+
+.theme-light .btn-nav-week {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  border-radius: 6px;
+}
+
+.theme-light .btn-nav-week:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+
+.theme-light .btn-current-week {
+  background: var(--bg-subtle);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+  font-weight: 700;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+}
+
+.theme-light .btn-current-week:hover,
+.theme-light .btn-current-week.active-current {
+  background: var(--bg-card);
+  color: var(--accent-color, #0284c7);
+  border-color: var(--accent-color, #38bdf8);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent-color, #38bdf8) 20%, transparent);
+}
+
+.btn-today-text {
+  font-weight: 700;
+}
+.btn-today-dot {
+  opacity: 0.4;
+  font-size: 0.75rem;
+}
+.btn-today-date {
+  font-weight: 800;
+  color: var(--accent-color, #0284c7);
+}
+.theme-dark .btn-today-date {
+  color: var(--accent-color, #38bdf8);
+}
+
+.theme-light .donut-bg-circle {
+  stroke: rgba(0, 0, 0, 0.06);
+}
+
+.theme-light .month-picker-popover {
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.theme-light .btn-month-nav,
+.theme-light .btn-picker-close {
+  background: #f7f4ec;
+  border-color: #e5e0d5;
+}
+
+.theme-light .btn-month-item {
+  background: #ffffff;
+  border-color: #ede8de;
+}
+
+.theme-light .mini-cal-cell.in-selected-week {
+  background-color: #fce7f3;
+  color: #be185d;
+  font-weight: 800;
+}
+
+.theme-light .week-progress-track {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.theme-light .btn-quick-action {
+  background: #ffffff;
+  border: 1px solid #ede8de;
+}
+
+.theme-light .btn-quick-action:hover {
+  background: #f7f4ec;
+}
+
+.theme-light .stats-mini-bar {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.theme-light .grid-sheet-table thead {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+  border-bottom: 1px solid #ede8de;
+}
+
+.theme-light .grid-sheet-row {
+  border-bottom: 1px solid #f2eee6;
+}
+
+.theme-light .grid-sheet-row.row-empty:hover {
+  background-color: rgba(0, 0, 0, 0.015);
+}
+
+.theme-light .grid-sheet-row.row-filled:hover {
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+.theme-light .cell-select-time option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.theme-light .rating-select {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.theme-light .rating-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.theme-light .schedule-dashboard-card {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.theme-light .schedule-card-header {
+  background: var(--bg-subtle);
+}
+
+.theme-light .schedule-card-liveview-body {
+  background: var(--bg-app);
+}
+
+.theme-light .schedule-card-footer {
+  background: var(--bg-subtle);
+}
+
+.theme-light .schedule-matrix-table thead th {
+  background: var(--bg-subtle);
+}
+
+.theme-light .cell-session-label {
+  background: var(--bg-subtle);
+}
+
+.theme-light .cell-schedule-slot {
+  background: var(--bg-card);
+}
+
+.theme-light .schedule-detail-dialog,
+.theme-light .subject-edit-dialog {
+  background: var(--bg-modal);
+}
+
+.theme-light .schedule-modal-top-bar,
+.theme-light .schedule-modal-footer {
+  background: var(--bg-subtle);
+}
+
+.theme-light .input-schedule-name,
+.theme-light .input-meta-small,
+.theme-light .input-week-num,
+.theme-light .input-date-picker {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--text-main);
+  color-scheme: light;
+}
+
+.theme-light .yearly-top-navigator-bar {
+  background: var(--bg-subtle);
+}
+
+.theme-light .year-dropdown-badge {
+  background: var(--bg-card);
+}
+
+.theme-light .select-yearly-year option {
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.theme-light .area-card-header {
+  background: var(--bg-subtle);
+}
+
+.theme-light .area-table th {
+  background: var(--bg-subtle);
+}
+
+.theme-light .area-cat-row:hover {
+  background: var(--bg-hover);
+}
+
+.theme-light .cat-stats-bar-track {
+  background: var(--border-color);
+}
+
+.theme-light .input-new-cat {
+  background: var(--bg-subtle);
+}
+
+.theme-light .schedule-dashboard-top-bar {
+  box-shadow: var(--shadow-card);
+}
+
+.theme-light .cell-today {
+  border-color: var(--lms-glow-today, #38bdf8) !important;
+  box-shadow: 0 0 0 2px var(--lms-glow-today, #38bdf8), 0 4px var(--lms-glow-today-radius, 12px) color-mix(in srgb, var(--lms-glow-today, #38bdf8) 38%, transparent) !important;
+}
+
+.theme-light .cell-selected {
+  border-color: var(--lms-glow-active-cell, #c084fc) !important;
+  box-shadow: 0 0 0 2px var(--lms-glow-active-cell, #c084fc), 0 4px 16px color-mix(in srgb, var(--lms-glow-active-cell, #c084fc) 32%, transparent) !important;
+}
+
+/* 3. Dark Theme Day Cell Surface Tints (Alternating Luminescence) */
+.theme-dark .day-cell-urgent {
+  background-color: #161118;
+  border-color: rgba(244, 63, 94, 0.25);
+}
+.theme-dark .day-cell-mon,
+.theme-dark .day-cell-wed,
+.theme-dark .day-cell-fri {
+  background-color: #0d1522;
+  border-color: rgba(56, 189, 248, 0.25);
+}
+.theme-dark .day-cell-tue,
+.theme-dark .day-cell-thu,
+.theme-dark .day-cell-sat {
+  background-color: #14101e;
+  border-color: rgba(168, 85, 247, 0.25);
+}
+.theme-dark .day-cell-sun {
+  background-color: #0e1814;
+  border-color: rgba(52, 211, 153, 0.25);
+}
+
+.theme-dark .day-header-badge {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+.theme-dark .day-cell-urgent .day-header-badge { color: #fb7185 !important; }
+.theme-dark .day-cell-mon .day-header-badge,
+.theme-dark .day-cell-wed .day-header-badge,
+.theme-dark .day-cell-fri .day-header-badge { color: #38bdf8 !important; }
+.theme-dark .day-cell-tue .day-header-badge,
+.theme-dark .day-cell-thu .day-header-badge,
+.theme-dark .day-cell-sat .day-header-badge { color: #c084fc !important; }
+.theme-dark .day-cell-sun .day-header-badge { color: #34d399 !important; }
+
+.theme-dark .day-cell-card .grid-sheet-wrapper {
+  background: transparent;
+}
+.theme-dark .day-cell-footer-bar {
+  background: var(--bg-card);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.theme-dark .day-footer-track {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+
+

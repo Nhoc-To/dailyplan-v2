@@ -1,0 +1,41 @@
+{
+  "appId": "com.dailyplan.v2",
+  "productName": "DailyPlan V2",
+  "copyright": "Copyright © 2026 DailyPlan",
+  "directories": {
+    "output": "release",
+    "buildResources": "resources"
+  },
+  "files": [
+    "dist/**/*",
+    "dist-electron/main.js",
+    "dist-electron/*.cjs",
+    "resources/**/*",
+    "package.json"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "resources/icon.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "deleteAppDataOnUninstall": false,
+    "createDesktopShortcut": "always",
+    "createStartMenuShortcut": true,
+    "shortcutName": "DailyPlan V2"
+  },
+  "portable": {
+    "artifactName": "DailyPlan V2 ${version} Portable.exe"
+  }
+}

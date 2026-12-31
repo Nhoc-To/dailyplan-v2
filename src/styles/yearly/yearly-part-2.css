@@ -1,0 +1,330 @@
+.cat-stats-container {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cat-stats-bar-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.cat-stats-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.cat-stats-text {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.btn-del-cat-row {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.btn-del-cat-row:hover {
+  color: var(--color-rose);
+}
+
+.inline-add-cat-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.input-new-cat {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  outline: none;
+}
+
+.btn-confirm-add-cat {
+  background: var(--color-purple);
+  color: #0f172a;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =========================================================================
+   ACCORDION: TASKS LIST WITH DATES INSIDE AREA TABLE (OPTION 1)
+   ========================================================================= */
+.cat-tasks-accordion-row {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+body.theme-dark .cat-tasks-accordion-row {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.theme-light .cat-tasks-accordion-row {
+  background: rgba(0, 0, 0, 0.025);
+}
+
+.cell-cat-tasks-expanded {
+  padding: 6px 12px 10px 32px !important;
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.cat-tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cat-task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  transition: all 0.15s ease;
+}
+
+.cat-task-item:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.cat-task-item.is-completed {
+  opacity: 0.72;
+}
+
+.cat-task-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cat-task-check-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.cat-task-check-btn:hover {
+  color: #10b981;
+}
+
+.cat-task-title {
+  color: var(--text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-task-title.text-completed {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.cat-task-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cat-task-time-pill,
+.cat-task-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.theme-light .cat-task-time-pill,
+.theme-light .cat-task-date-pill {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.cat-task-date-pill {
+  color: #0284c7;
+  font-weight: 600;
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+body.theme-dark .cat-task-date-pill {
+  color: #38bdf8;
+}
+
+.btn-toggle-cat-tasks {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  color: #0284c7;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+body.theme-dark .btn-toggle-cat-tasks {
+  color: #38bdf8;
+}
+
+.btn-toggle-cat-tasks:hover,
+.btn-toggle-cat-tasks.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #0284c7;
+}
+
+body.theme-dark .btn-toggle-cat-tasks:hover,
+body.theme-dark .btn-toggle-cat-tasks.active {
+  color: #38bdf8;
+}
+
+.area-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--border-color);
+  background: rgba(0, 0, 0, 0.03);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.area-footer-summary {
+  min-width: 0;
+  white-space: normal;
+}
+
+body.theme-dark .area-card-footer {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.btn-toggle-all-area-tasks {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-toggle-all-area-tasks:hover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: #38bdf8;
+  color: #0284c7;
+}
+
+body.theme-dark .btn-toggle-all-area-tasks:hover {
+  color: #38bdf8;
+}
+
+/* PHÂN KHU 2: PHẢI - TIẾN ĐỘ & BIỂU ĐỒ 12 THÁNG */
+.yearly-right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 6px;
+  padding-bottom: 24px;
+}
+
+.yearly-right-panel::-webkit-scrollbar {
+  width: 5px;
+}
+.yearly-right-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+.workload-progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.workload-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.workload-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.workload-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.workload-header-hint {
+  font-size: 0.72rem;
+  color: var(--color-purple);
+  font-weight: 700;
+  background: rgba(192, 132, 252, 0.15);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* 52-Week Contribution Heatmap */
+.yearly-heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}

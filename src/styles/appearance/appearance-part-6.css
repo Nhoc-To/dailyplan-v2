@@ -1,0 +1,383 @@
+.cwp-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cwp-ch-label {
+  width: 12px;
+  flex-shrink: 0;
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.cwp-num-input {
+  width: 42px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  text-align: right;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.cwp-hex-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.69rem;
+  color: var(--text-muted);
+}
+
+.cwp-hex-input {
+  width: 78px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.cwp-hex-input:focus,
+.cwp-num-input:focus {
+  border-color: var(--accent-color, #38bdf8);
+}
+
+.color-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+}
+
+.color-swatch-cell {
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(100, 116, 139, 0.4);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s ease;
+}
+
+.color-swatch-cell:hover {
+  transform: scale(1.12);
+}
+
+.color-swatch-cell.active {
+  outline: 2px solid var(--accent-color, #38bdf8);
+  outline-offset: 1px;
+}
+
+.color-hsl-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.color-hsl-range {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  cursor: pointer;
+  outline: none;
+}
+
+.color-hsl-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid #0f172a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.color-palette-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.color-native-fallback-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.color-native-fallback-btn:hover {
+  border-color: var(--accent-color, #38bdf8);
+  color: var(--accent-color, #38bdf8);
+}
+
+/* Collapsible Defaults, Shared Saved Swatches & Floating Draggable Portal */
+.cwp-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.67rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cwp-collapse-btn:hover {
+  color: var(--text-main);
+}
+
+.cwp-swatches-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.cwp-swatches-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.cwp-add-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cwp-add-swatch-btn:hover {
+  border-color: var(--accent-color, #38bdf8);
+  color: var(--accent-color, #38bdf8);
+}
+
+.cwp-saved-swatches-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.cwp-swatches-empty {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.cwp-saved-swatch-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.cwp-swatch-del-btn {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cwp-saved-swatch-wrap:hover .cwp-swatch-del-btn {
+  display: inline-flex;
+}
+
+.cwp-floating-portal {
+  position: fixed;
+  z-index: 1600;
+  border-radius: 10px;
+  background: var(--bg-modal, var(--bg-card));
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
+  overflow: hidden;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+}
+
+.cwp-floating-portal .cwp-panel {
+  border: none;
+  border-radius: 0;
+  padding: 8px;
+  gap: 6px;
+}
+
+.cwp-popover-drag-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 10px 10px 0 0;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.cwp-popover-drag-bar:active {
+  cursor: grabbing;
+}
+
+.cwp-popover-drag-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent-color, #38bdf8);
+}
+
+/* ==========================================================================
+   LIVE ACTIVE TARGET HIGHLIGHTING (Hides smoothly while dragging sliders)
+   ========================================================================== */
+body[data-lms-active-target="menuBar"]:not(.lms-adjusting-live) .vscode-menubar,
+body[data-lms-active-target="headerBar"]:not(.lms-adjusting-live) .app-top-header,
+body[data-lms-active-target="formulaStrip"]:not(.lms-adjusting-live) .excel-formatting-strip,
+body[data-lms-active-target="card"]:not(.lms-adjusting-live) .day-cell-card,
+body[data-lms-active-target="card"]:not(.lms-adjusting-live) .area-table-card,
+body[data-lms-active-target="urgentBox"]:not(.lms-adjusting-live) .special-urgent-cell,
+body[data-lms-active-target="dayHeader"]:not(.lms-adjusting-live) .day-header-container,
+body[data-lms-active-target="gantt"]:not(.lms-adjusting-live) .gantt-header-row,
+body[data-lms-active-target="schedule"]:not(.lms-adjusting-live) .schedule-dashboard-card,
+body[data-lms-active-target="bento"]:not(.lms-adjusting-live) .bento-card {
+  position: relative;
+  outline: 2.5px solid var(--accent-color, #38bdf8) !important;
+  outline-offset: -2px !important;
+}
+
+body[data-lms-active-target="gantt"]:not(.lms-adjusting-live) .gantt-event-box {
+  outline: 2px solid var(--accent-color, #38bdf8) !important;
+  outline-offset: -1px !important;
+}
+
+body[data-lms-active-target="taskRow"]:not(.lms-adjusting-live) .grid-sheet-wrapper {
+  position: relative;
+}
+
+body[data-lms-active-target="taskRow"]:not(.lms-adjusting-live) .grid-sheet-row {
+  outline: 1.5px dashed var(--accent-color, #38bdf8) !important;
+  outline-offset: -1px !important;
+}
+
+body[data-lms-active-target="menuBar"]:not(.lms-adjusting-live) .vscode-menubar::after,
+body[data-lms-active-target="headerBar"]:not(.lms-adjusting-live) .app-top-header::after,
+body[data-lms-active-target="formulaStrip"]:not(.lms-adjusting-live) .excel-formatting-strip::after,
+body[data-lms-active-target="card"]:not(.lms-adjusting-live) .day-cell-card::after,
+body[data-lms-active-target="card"]:not(.lms-adjusting-live) .area-table-card::after,
+body[data-lms-active-target="urgentBox"]:not(.lms-adjusting-live) .special-urgent-cell::after,
+body[data-lms-active-target="dayHeader"]:not(.lms-adjusting-live) .day-header-container::after,
+body[data-lms-active-target="taskRow"]:not(.lms-adjusting-live) .grid-sheet-wrapper::after,
+body[data-lms-active-target="gantt"]:not(.lms-adjusting-live) .gantt-header-row::after,
+body[data-lms-active-target="schedule"]:not(.lms-adjusting-live) .schedule-dashboard-card::after,
+body[data-lms-active-target="bento"]:not(.lms-adjusting-live) .bento-card::after {
+  display: inline-flex;
+  align-items: center;
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-color, #38bdf8);
+  color: #ffffff;
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  z-index: 80;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+body[data-lms-active-target="menuBar"]:not(.lms-adjusting-live) .vscode-menubar::after {
+  content: "Đang sửa: Thanh Menu Trên";
+  top: 50%;
+  right: 120px;
+  transform: translateY(-50%);
+}
+
+body[data-lms-active-target="headerBar"]:not(.lms-adjusting-live) .app-top-header::after {
+  content: "Đang sửa: Thanh Điều Hướng";
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+}
+
+body[data-lms-active-target="formulaStrip"]:not(.lms-adjusting-live) .excel-formatting-strip::after {
+  content: "Đang sửa: Thanh Công Thức";
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+}
+
+body[data-lms-active-target="card"]:not(.lms-adjusting-live) .day-cell-card::after,
+body[data-lms-active-target="card"]:not(.lms-adjusting-live) .area-table-card::after {
+  content: "Đang sửa: Thẻ Ngày";
+}
+
+body[data-lms-active-target="urgentBox"]:not(.lms-adjusting-live) .special-urgent-cell::after {
+  content: "Đang sửa: Ô Việc Gấp";
+}
+
+body[data-lms-active-target="dayHeader"]:not(.lms-adjusting-live) .day-header-container::after {
+  content: "Đang sửa: Tiêu Đề Ngày";
+}
+
+body[data-lms-active-target="taskRow"]:not(.lms-adjusting-live) .grid-sheet-wrapper::after {
+  content: "Đang sửa: Dòng Công Việc";
+}
+
+body[data-lms-active-target="gantt"]:not(.lms-adjusting-live) .gantt-header-row::after {
+  content: "Đang sửa: Biểu Đồ Gantt";
+}
+
+body[data-lms-active-target="schedule"]:not(.lms-adjusting-live) .schedule-dashboard-card::after {
+  content: "Đang sửa: Thời Khóa Biểu";
+}
+
+body[data-lms-active-target="bento"]:not(.lms-adjusting-live) .bento-card::after {
+  content: "Đang sửa: Thẻ Bento";
+}

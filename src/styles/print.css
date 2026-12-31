@@ -1,0 +1,4 @@
+/* Modularized CSS Barrel (preserves exact cascade order, <=480 lines/partial) */
+@import './print/print-part-1.css';
+@import './print/print-part-2.css';
+@import './print/print-part-3.css';

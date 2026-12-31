@@ -1,0 +1,41 @@
+{
+  "name": "dailyplan-v2",
+  "private": true,
+  "version": "2.0.0",
+  "main": "dist-electron/main.js",
+  "type": "module",
+  "description": "DailyPlan V2 - Kế Hoạch Năm & Kế Hoạch Tuần 8-Grid",
+  "author": "DailyPlan Team",
+  "scripts": {
+    "predev": "node scripts/ensure-platform.cjs",
+    "dev": "vite",
+    "prebuild": "node scripts/ensure-platform.cjs",
+    "build": "tsc && vite build",
+    "pretest": "node scripts/ensure-platform.cjs",
+    "test": "node --test scripts/ensure-platform.test.cjs && tsx src/tests/runAllTests.ts",
+    "test:desktop": "electron scripts/desktop-smoke.cjs",
+    "preview": "vite preview",
+    "dist": "npm run build && electron-builder --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:portable": "npm run build && electron-builder --win portable --publish never",
+    "dist:dir": "npm run build && electron-builder --dir --publish never"
+  },
+  "dependencies": {
+    "lucide-react": "^1.8.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "cross-env": "^10.1.0",
+    "electron": "^43.4.1",
+    "electron-builder": "^20.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vite-plugin-electron": "^1.1.1",
+    "vite-plugin-electron-renderer": "^1.0.0"
+  }
+}

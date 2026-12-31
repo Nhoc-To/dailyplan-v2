@@ -1,0 +1,381 @@
+/* ==========================================================================
+   LMS IN-CONTEXT INSPECT HIGHLIGHTS (DIRECT CLICK-TO-INSPECT)
+   ========================================================================== */
+body.lms-edit-active .lms-inspectable {
+  position: relative;
+  cursor: pointer !important;
+  outline: 1.5px dashed rgba(56, 189, 248, 0.55);
+  transition: all 0.12s ease;
+}
+
+body.lms-edit-active .lms-inspectable:hover {
+  outline: 2px solid #0284c7 !important;
+  background: rgba(56, 189, 248, 0.06) !important;
+}
+
+body.lms-edit-active .lms-inspectable:hover::after {
+  content: attr(data-inspect-label);
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 60;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+/* ==========================================================================
+   SMART HARMONIC PALETTE & BATCH COLOR IMPORTER
+   ========================================================================== */
+.palette-seed-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.palette-seed-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.palette-seed-dot:hover, .palette-seed-dot.active {
+  transform: scale(1.18);
+  border-color: #ffffff;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+}
+
+.palette-swatches-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.palette-swatch-card {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #ede8de);
+  background: var(--bg-card, #ffffff);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+body.theme-dark .palette-swatch-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+.palette-swatch-preview {
+  height: 22px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.palette-swatch-name {
+  font-size: 0.62rem;
+  color: var(--text-muted, #64748b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.palette-swatch-hex {
+  font-size: 0.65rem;
+  font-family: monospace;
+  font-weight: 700;
+  color: var(--text-main, #1e293b);
+}
+
+body.theme-dark .palette-swatch-hex {
+  color: #f1f5f9;
+}
+
+.palette-batch-textarea {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #ede8de);
+  background: var(--bg-app, #f8fafc);
+  color: var(--text-main, #1e293b);
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  font-family: monospace;
+  resize: vertical;
+  margin: 6px 0;
+  box-sizing: border-box;
+}
+
+body.theme-dark .palette-batch-textarea {
+  background: #0b0f19;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+/* ==========================================================================
+   UNIVERSAL IN-CONTEXT VISUAL STYLER
+   ========================================================================== */
+.styler-target-pills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.styler-target-btn {
+  padding: 6px 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #ede8de);
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-main, #1e293b);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.theme-dark .styler-target-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.styler-target-btn.active {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+}
+
+.styler-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: var(--bg-subtle, #f8fafc);
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 0.73rem;
+  border: 1px solid var(--border-color, #ede8de);
+}
+
+body.theme-dark .styler-color-row {
+  background: #172033;
+  border-color: #2b3a55;
+}
+
+.styler-color-picker-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.styler-color-input {
+  width: 28px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.styler-color-hex-tag {
+  font-size: 0.68rem;
+  font-family: monospace;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+}
+
+.styler-effect-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.styler-effect-btn {
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border: 1px solid var(--border-color, #ede8de);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #1e293b);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.1s ease;
+}
+
+body.theme-dark .styler-effect-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.styler-effect-btn.active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+
+/* ==========================================================================
+   CSS VARIABLES BINDING TO RENDERED ELEMENTS
+   ========================================================================== */
+.grid-cell-card {
+  background-color: var(--lms-card-bg, var(--bg-card)) !important;
+  color: var(--lms-card-color, inherit) !important;
+  border-color: var(--lms-card-border-color, var(--border-color)) !important;
+  border-width: var(--lms-card-border-width, var(--app-border-width, 1px)) !important;
+  border-style: var(--lms-card-border-style, solid) !important;
+  border-radius: var(--lms-card-radius, var(--app-radius-card, 12px)) !important;
+  box-shadow: var(--lms-card-shadow, var(--shadow-card)) !important;
+  opacity: var(--lms-card-opacity, 1) !important;
+  backdrop-filter: blur(var(--lms-card-blur, var(--surface-card-blur, 0px))) !important;
+}
+
+.grid-sheet-row {
+  height: var(--lms-taskRow-height, var(--app-row-height, 28px)) !important;
+  min-height: var(--lms-taskRow-height, var(--app-row-height, 28px)) !important;
+  font-size: var(--lms-taskRow-font-size, var(--app-task-font-size, 12px)) !important;
+  background-color: var(--lms-taskRow-bg, transparent) !important;
+  color: var(--lms-taskRow-color, inherit) !important;
+  border-bottom-color: var(--lms-taskRow-border-color, var(--border-table)) !important;
+  border-bottom-width: var(--lms-taskRow-border-width, var(--lms-gridline-width, 1px)) !important;
+  border-bottom-style: var(--lms-taskRow-border-style, solid) !important;
+  opacity: var(--lms-taskRow-opacity, 1) !important;
+}
+
+.grid-sheet-row .task-title-input,
+.grid-sheet-row .cell-select-time,
+.grid-sheet-row .cell-select-cat {
+  font-size: var(--lms-taskRow-font-size, var(--app-task-font-size, 12px)) !important;
+  color: var(--lms-taskRow-color, var(--text-primary));
+}
+
+.theme-light .day-cell-card .day-header-container,
+.theme-light .special-urgent-cell .special-header-container,
+.day-header-container {
+  background: var(--lms-dayHeader-bg, var(--bg-card)) !important;
+  color: var(--lms-dayHeader-color, var(--text-main)) !important;
+  border-bottom-color: var(--lms-dayHeader-border-color, var(--border-color)) !important;
+  border-bottom-width: var(--lms-dayHeader-border-width, 1px) !important;
+  border-bottom-style: var(--lms-dayHeader-border-style, solid) !important;
+  opacity: var(--lms-dayHeader-opacity, 1) !important;
+}
+
+.day-header-container .day-header-date {
+  color: var(--lms-dayHeader-color, var(--text-muted)) !important;
+}
+
+.app-top-header {
+  background-color: var(--lms-headerBar-bg, var(--bg-header)) !important;
+  color: var(--lms-headerBar-color, var(--text-main)) !important;
+  border-bottom-color: var(--lms-headerBar-border-color, var(--border-color)) !important;
+  border-bottom-width: var(--lms-headerBar-border-width, 1px) !important;
+  height: var(--lms-headerBar-height, 40px) !important;
+  min-height: var(--lms-headerBar-height, 40px) !important;
+  max-height: var(--lms-headerBar-height, 40px) !important;
+  opacity: var(--lms-headerBar-opacity, 1) !important;
+}
+
+.excel-formatting-strip {
+  background: var(--lms-formulaStrip-bg, var(--bg-card, #ffffff)) !important;
+  color: var(--lms-formulaStrip-color, var(--text-main)) !important;
+  border-bottom-color: var(--lms-formulaStrip-border-color, var(--border-color, #ede8de)) !important;
+  border-bottom-width: var(--lms-formulaStrip-border-width, 1px) !important;
+  opacity: var(--lms-formulaStrip-opacity, 1) !important;
+  transition: all 0.2s ease;
+}
+
+.excel-formatting-strip .format-btn,
+body.theme-dark .excel-formatting-strip .format-btn {
+  color: var(--lms-formulaStrip-color, var(--text-main));
+}
+
+.excel-formatting-strip.is-compact {
+  height: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-bottom: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.gantt-header-row,
+.gantt-unscheduled-tray {
+  background: var(--lms-gantt-bg, var(--bg-card)) !important;
+  color: var(--lms-gantt-color, var(--text-main)) !important;
+  border-color: var(--lms-gantt-border-color, var(--border-color)) !important;
+  backdrop-filter: blur(var(--lms-gantt-blur, 0px)) !important;
+}
+
+.gantt-event-box {
+  border-radius: var(--lms-gantt-radius, 8px) !important;
+  box-shadow: var(--lms-gantt-shadow, 0 2px 6px rgba(0, 0, 0, 0.2)) !important;
+  opacity: var(--lms-gantt-opacity, 0.95) !important;
+}
+
+.vscode-menubar,
+.app-menubar {
+  background-color: var(--lms-menuBar-bg, var(--bg-header)) !important;
+  color: var(--lms-menuBar-color, var(--text-main)) !important;
+  border-bottom-color: var(--lms-menuBar-border-color, var(--border-color)) !important;
+  border-bottom-width: var(--lms-menuBar-border-width, 1px) !important;
+  opacity: var(--lms-menuBar-opacity, 1) !important;
+  height: var(--lms-menuBar-height, 32px) !important;
+}
+
+.vscode-menubar .vscode-menu-btn,
+body.theme-light .vscode-menubar .vscode-menu-btn {
+  color: var(--lms-menuBar-color, var(--text-main)) !important;
+}
+
+.special-urgent-cell {
+  background-color: var(--lms-urgentBox-bg, var(--bg-card)) !important;
+  color: var(--lms-urgentBox-color, inherit) !important;
+  border-color: var(--lms-urgentBox-border-color, var(--border-color)) !important;
+  border-width: var(--lms-urgentBox-border-width, var(--app-border-width, 1px)) !important;
+  border-style: var(--lms-urgentBox-border-style, solid) !important;
+  border-radius: var(--lms-urgentBox-radius, var(--app-radius-card, 12px)) !important;
+  box-shadow: var(--lms-urgentBox-shadow, var(--shadow-card)) !important;
+  opacity: var(--lms-urgentBox-opacity, 1) !important;
+  backdrop-filter: blur(var(--lms-urgentBox-blur, var(--surface-card-blur, 0px))) !important;
+}
+
+.bento-card {
+  background: var(--lms-bento-bg, var(--bg-card)) !important;
+  color: var(--lms-bento-color, var(--text-main)) !important;
+  border-color: var(--lms-bento-border-color, var(--border-color)) !important;
+  border-width: var(--lms-bento-border-width, 1px) !important;
+  border-style: var(--lms-bento-border-style, solid) !important;
+  border-radius: var(--lms-bento-radius, var(--app-radius-card, 12px)) !important;
+  box-shadow: var(--lms-bento-shadow, var(--shadow-card)) !important;
+  opacity: var(--lms-bento-opacity, 1) !important;
+  backdrop-filter: blur(var(--lms-bento-blur, var(--surface-card-blur, 8px))) !important;
+}
+
+.schedule-dashboard-card {
+  border-radius: var(--lms-schedule-radius, 12px) !important;
+  box-shadow: var(--lms-schedule-shadow, var(--shadow-card)) !important;
+  background: var(--lms-schedule-bg, var(--bg-card)) !important;
+  color: var(--lms-schedule-color, inherit) !important;
+  border-color: var(--lms-schedule-border-color, var(--border-color)) !important;
+  border-width: var(--lms-schedule-border-width, 1px) !important;
+  border-style: var(--lms-schedule-border-style, solid) !important;
+  opacity: var(--lms-schedule-opacity, 1) !important;
+  backdrop-filter: blur(var(--lms-schedule-blur, var(--surface-card-blur, 0px))) !important;
+}
