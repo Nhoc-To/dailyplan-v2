@@ -136,6 +136,7 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = p => (
     {p.showOverrideModal && <React.Suspense fallback={null}><ScheduleOverrideModal
       isOpen={p.showOverrideModal} onClose={p.onCloseOverrideModal} task={p.overrideModalTask}
       schedule={p.schedules.find(s => s.id === p.overrideModalTask?.scheduleId)}
+      sharedStart={p.appearanceSettings.customWeek1StartDate}
       onSaveOverride={p.onSaveOverride}
     /></React.Suspense>}
     <FloatingReminderStack

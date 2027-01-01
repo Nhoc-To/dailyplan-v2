@@ -5,6 +5,7 @@ import { BentoPeriodToolbar } from './BentoPeriodToolbar';
 import { BentoKpiAndCharts } from './BentoKpiAndCharts';
 import { GridTask, Category, Area, DayType, WeekInfo, Schedule } from '../../types/domain';
 import type { ReportMove } from '../../utils/reportActions';
+import { periodAtDate } from '../../utils/periodRangeResolver';
 import { formatDateToISO, getISOWeek } from '../../utils/dateUtils';
 import {
   buildPeriodAnalyticsReport,
@@ -116,67 +117,28 @@ export const BentoAnalyticsDashboard: React.FC<BentoAnalyticsDashboardProps> = (
   } = periodReport;
 
   const handleSwitchPeriodType = (nextType: ReportPeriodType) => {
-    const now = new Date();
-    const curIso = getISOWeek(now);
-    const curMonth = now.getMonth() + 1;
-    const curQuarter = (Math.floor(now.getMonth() / 3) + 1) as 1 | 2 | 3 | 4;
-
-    if (nextType === 'week') {
-      setSelection({
-        periodType: 'week',
-        year: Number(weekInfo.year),
-        weekNumber: Number(weekInfo.weekNumber),
-      });
-    } else if (nextType === 'month') {
-      setSelection({
-        periodType: 'month',
-        year: activeSelection.year || curIso.year,
-        month: activeSelection.month || curMonth,
-      });
-    } else if (nextType === 'quarter') {
-      setSelection({
-        periodType: 'quarter',
-        year: activeSelection.year || curIso.year,
-        quarter: activeSelection.quarter || curQuarter,
-      });
-    } else if (nextType === 'semester') {
-      const preferred =
-        schedules.find(s => s.id === activeSelection.semesterScheduleId) ||
-        schedules.find(s => s.isActive) ||
-        schedules[0];
-      setSelection({
-        periodType: 'semester',
-        year: activeSelection.year || curIso.year,
-        semesterScheduleId: preferred?.id,
-      });
-    } else {
-      setSelection({
-        periodType: 'year',
-        year: activeSelection.year || curIso.year,
-      });
+    if (nextType === activeSelection.periodType) return;
+    const today = formatDateToISO(new Date());
+    const anchor = today >= range.startISO && today <= range.endISO ? today : range.startISO;
+    if (nextType !== 'semester') {
+      setSelection(periodAtDate(nextType, anchor));
+      return;
     }
+    const preferred = schedules.find(s => s.id === activeSelection.semesterScheduleId) ||
+      schedules.find(s => s.isActive) || schedules[0];
+    setSelection({ periodType: 'semester', year: activeSelection.year, semesterScheduleId: preferred?.id });
   };
 
   const handleJumpCurrent = () => {
     const now = new Date();
-    const curIso = getISOWeek(now);
-    const curMonth = now.getMonth() + 1;
-    const curQuarter = (Math.floor(now.getMonth() / 3) + 1) as 1 | 2 | 3 | 4;
-    if (activeSelection.periodType === 'week') {
-      setSelection({ periodType: 'week', year: curIso.year, weekNumber: curIso.weekNumber });
-    } else if (activeSelection.periodType === 'month') {
-      setSelection({ periodType: 'month', year: now.getFullYear(), month: curMonth });
-    } else if (activeSelection.periodType === 'quarter') {
-      setSelection({ periodType: 'quarter', year: now.getFullYear(), quarter: curQuarter });
-    } else if (activeSelection.periodType === 'semester') {
+    if (activeSelection.periodType === 'semester') {
       const activeSch = schedules.find(s => s.isActive) || schedules[0];
-      setSelection({ periodType: 'semester', year: now.getFullYear(), semesterScheduleId: activeSch?.id });
+      setSelection({ periodType: 'semester', year: getISOWeek(now).year, semesterScheduleId: activeSch?.id });
     } else {
-      setSelection({ periodType: 'year', year: now.getFullYear() });
+      setSelection(periodAtDate(activeSelection.periodType, formatDateToISO(now)));
     }
   };
 
-  // Focus Score Interpretation
   const scoreBadge = useMemo(() => {
     const score = report.focusScore;
     if (score === null) return { label: 'Chưa có dữ liệu', className: '' };
@@ -338,7 +300,7 @@ export const BentoAnalyticsDashboard: React.FC<BentoAnalyticsDashboardProps> = (
               <p>{range.dateRangeLabel}</p>
             </div>
             <p>Thêm việc vào lịch tuần hoặc chọn kỳ khác để xem tiến độ.</p>
-            <button type="button" onClick={() => onOpenWeek(range.startISO, range.endISO)}>
+            <button type="button" disabled={!range.daysCount} onClick={() => onOpenWeek(range.startISO, range.endISO)}>
               <CalendarDays size={16} aria-hidden="true" /> Mở lịch tuần
             </button>
           </section>

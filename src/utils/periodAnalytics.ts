@@ -1,6 +1,6 @@
 import { Area, Category, GridTask, Schedule } from '../types/domain';
 import { getDateStrForTask } from './dateUtils';
-import { occurrencesInRange } from '../services/scheduleSync';
+import { attendanceForSubject, occurrencesInRange } from '../services/scheduleSync';
 import { analyzeWeeklyProductivity } from './productivityAdvisor';
 import { linkSubjectGoals, computeSemesterWorkloadStats, SemesterWorkloadStats } from './scheduleYearlySync';
 import { computeYearlyPacing, filterCategoriesByQuarter } from './yearlyHeatmap';
@@ -202,13 +202,9 @@ function buildSemesterSummary(
         t => t.scheduleId === sch.id && t.scheduleSubjectId === sub.id
       );
       const completedSessions = subTasks.filter(t => !t.isSuspendedInstance && t.isCompleted).length;
-      const totalSessions = subTasks.filter(t => !t.isSuspendedInstance).length;
-      const hasAbsences = Object.values(sch.weekScheduleOverrides ?? {}).flat()
-        .some(o => o.subjectId === sub.id && o.status === 'absent_personal');
-      const absentCount = hasAbsences ? subTasks.filter(t => t.absence === 'personal').length : Number(sub.absentCount) || 0;
-      const denom = Math.max(1, Number(sub.totalSessions) || totalSessions || 15);
-      const absenceRate = Math.round((absentCount / denom) * 100);
+      const { total: totalSessions, absentCount, absenceRate, isWarning } = attendanceForSubject(sch, sub, subTasks);
 
+      if (!totalSessions && sub.classType === 'suspended') continue;
       subjectStats.push({
         subjectId: sub.id,
         name: sub.name,
@@ -219,7 +215,7 @@ function buildSemesterSummary(
         totalSessions,
         absentCount,
         absenceRate,
-        isWarning: absenceRate >= 20,
+        isWarning,
       });
     }
   }
@@ -283,6 +279,9 @@ export function buildPeriodAnalyticsReport(
   let semesterSummary: PeriodAnalyticsReport['semesterSummary'] = null;
   if (selection.periodType === 'semester' && range.selectedSchedule) {
     semesterSummary = buildSemesterSummary([range.selectedSchedule], collected, range.label);
+    const { stats, subjectStats } = semesterSummary;
+    stats.totalClassTasks = subjectStats.reduce((n, sub) => n + sub.totalSessions, 0);
+    stats.completionRate = stats.totalClassTasks ? Math.round(100 * stats.completedClassTasks / stats.totalClassTasks) : 0;
   } else if (selection.periodType === 'year') {
     const activeSchedules = schedules.filter(s => s.isActive);
     if (activeSchedules.length > 0) {

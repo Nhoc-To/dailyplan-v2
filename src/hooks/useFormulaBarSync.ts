@@ -1,3 +1,4 @@
+import { editTaskTime } from '../utils/ganttLayout';
 import { useCallback } from 'react';
 import { ActiveCellCoordinate, GridTask, Category, WeekInfo } from '../types/domain';
 import { newTaskAt, personalCategory, sortDay, type SaveRows } from '../utils/gridTasks';
@@ -31,9 +32,9 @@ export function useFormulaBarSync({
         if (task) {
           coord = {
             ...coord,
-            startTime: task.startTime || '',
-            endTime: task.endTime || '',
-            categoryId: task.categoryId || '',
+            startTime: coord.startTime ?? task.startTime ?? '',
+            endTime: coord.endTime ?? task.endTime ?? '',
+            categoryId: coord.categoryId ?? task.categoryId ?? '',
             isBold: task.isBold,
             isItalic: task.isItalic,
             isUnderline: task.isUnderline,
@@ -122,8 +123,10 @@ export function useFormulaBarSync({
       if (activeCell.taskId) {
         const task = allTasks.find(t => t.id === activeCell.taskId);
         if (!task || task.isFromSchedule) return;
-        setActiveCell(prev => (prev ? { ...prev, ...meta } : null));
-        handleSaveTaskWithHistory({ ...task, ...meta });
+        const patch = meta.startTime !== undefined ? editTaskTime(task, 'startTime', meta.startTime)
+          : meta.endTime !== undefined ? editTaskTime(task, 'endTime', meta.endTime) : meta;
+        setActiveCell(prev => (prev ? { ...prev, ...patch } : null));
+        handleSaveTaskWithHistory({ ...task, ...patch });
         return;
       }
       setActiveCell(prev => (prev ? { ...prev, ...meta } : null));

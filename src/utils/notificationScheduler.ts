@@ -17,6 +17,8 @@ export interface ReminderNotification {
   title: string;
   body: string;
   taskId?: string;
+  taskTitle?: string;
+  taskDate?: string;
   onlineUrl?: string;
   startTime?: string;
   endTime?: string;
@@ -87,14 +89,19 @@ export function canRepeatAlert(
   const cfg = normalizeNotificationSettings(settings);
   if (!cfg.enabled || !cfg.snoozeEnabled || isDndActive(cfg, now.getTime()) ||
       (cfg.quietHoursEnabled && isWithinQuietHours(now, cfg.quietHoursStart, cfg.quietHoursEnd)) ||
-      formatDateToISO(new Date(alert.createdAt)) !== formatDateToISO(now)) return false;
+      (!alert.taskDate && formatDateToISO(new Date(alert.createdAt)) !== formatDateToISO(now))) return false;
   if (!alert.taskId) {
     const state = evaluateUpcomingAlerts(tasks, now, new Set(), cfg);
     return alert.tier === 'curfew' ? state.isCurfewActive :
       alert.tier === 'curfew_pre' && state.isCurfewPreActive;
   }
   const task = tasks.find(t => t.id === alert.taskId);
-  return Boolean(task && task.title.trim() && taskDateFilter(now)(task) && !task.isCompleted &&
+  const date = alert.taskDate || formatDateToISO(now);
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const target = date === formatDateToISO(now) ? now : tomorrow;
+  return Boolean(task && task.title.trim() && date === formatDateToISO(target) && taskDateFilter(target)(task)
+    && task.subjectOnlineUrl === alert.onlineUrl && task.subjectRoom === alert.room
+    && (!alert.taskTitle || task.title === alert.taskTitle) && !task.isCompleted &&
     !task.isSuspendedInstance && task.customLeadMinutes !== 0 &&
     (task.isFromSchedule || task.scheduleSubjectId ? cfg.notifyScheduleEnabled : cfg.notifyPersonalTasksEnabled) &&
     task.startTime === alert.startTime && task.endTime === alert.endTime);
@@ -129,6 +136,8 @@ export function evaluateUpcomingAlerts(
   const nowMins = now.getHours() * 60 + now.getMinutes();
   const todayISO = formatDateToISO(now);
   const isTaskToday = taskDateFilter(now);
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const isTaskTomorrow = taskDateFilter(tomorrow);
 
   const upcoming: ReminderNotification[] = [];
 
@@ -136,7 +145,9 @@ export function evaluateUpcomingAlerts(
     if (!task.title || !task.title.trim() || task.isCompleted || task.isSuspendedInstance || task.customLeadMinutes === 0) {
       continue;
     }
-    if (!isTaskToday(task)) continue;
+    const nextDay = !isTaskToday(task);
+    if (nextDay && !isTaskTomorrow(task)) continue;
+    const taskDate = nextDay ? formatDateToISO(tomorrow) : todayISO;
 
     const isTkb = Boolean(task.isFromSchedule || task.scheduleSubjectId);
     if (isTkb && !cfg.notifyScheduleEnabled) continue;
@@ -154,10 +165,10 @@ export function evaluateUpcomingAlerts(
 
     // 1. Before Start Time alert
     if (cfg.beforeStartEnabled && startMins >= 0) {
-      const diffStart = startMins - nowMins;
+      const diffStart = startMins + (nextDay ? 1440 : 0) - nowMins;
       if (diffStart > 0 && diffStart <= effectiveLeadMinutes) {
-        const startKey = `${todayISO}:start:${task.id}@${task.startTime}`;
-        const legacyKey = `${todayISO}:${task.id}`;
+        const startKey = `${taskDate}:start:${task.id}@${task.startTime}`;
+        const legacyKey = `${taskDate}:${task.id}`;
         if (
           !alreadyNotifiedIds.has(startKey) &&
           !alreadyNotifiedIds.has(legacyKey) &&
@@ -171,7 +182,7 @@ export function evaluateUpcomingAlerts(
             tier: isTkb ? 'class_alert' : 'task_reminder',
             title,
             body: `${timeRange}${roomPart}`,
-            taskId: task.id,
+            taskId: task.id, taskTitle: task.title, taskDate,
             onlineUrl: task.subjectOnlineUrl,
             startTime: task.startTime,
             endTime: task.endTime,
@@ -181,6 +192,8 @@ export function evaluateUpcomingAlerts(
         }
       }
     }
+
+    if (nextDay) continue;
 
     // 1b. Exact start time (0 minute) alert when atStartEnabled is on
     if (cfg.atStartEnabled && startMins >= 0 && startMins === nowMins) {
@@ -194,7 +207,7 @@ export function evaluateUpcomingAlerts(
           tier: isTkb ? 'class_alert' : 'task_reminder',
           title,
           body: `${timeRange}${roomPart}`,
-          taskId: task.id,
+          taskId: task.id, taskTitle: task.title, taskDate,
           onlineUrl: task.subjectOnlineUrl,
           startTime: task.startTime,
           endTime: task.endTime,
@@ -215,7 +228,7 @@ export function evaluateUpcomingAlerts(
             tier: 'deadline_reminder',
             title: `Sắp hết giờ (${diffEnd}p): ${task.title}`,
             body: `Hạn kết thúc lúc ${task.endTime}. Hãy hoàn tất hoặc dời giờ phù hợp.`,
-            taskId: task.id,
+            taskId: task.id, taskTitle: task.title, taskDate,
             onlineUrl: task.subjectOnlineUrl,
             startTime: task.startTime,
             endTime: task.endTime,

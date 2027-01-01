@@ -1,5 +1,6 @@
+import { effectiveEndMinutes, timeToMinutes } from './ganttLayout';
 import { Category, DayType, GridTask, Schedule } from '../types/domain';
-import { formatDateToISO, formatDateVN, getISOWeek, getISOWeeksInYear, getMondayOfDate, getWeekDateRange } from './dateUtils';
+import { scheduleWeekBounds, formatDateToISO, formatDateVN, getISOWeek, getISOWeeksInYear, getMondayOfDate, getWeekDateRange } from './dateUtils';
 import { ProductivityReport } from './productivityAdvisor';
 import { SemesterWorkloadStats } from './scheduleYearlySync';
 import { YearlyPacingSummary } from './yearlyHeatmap';
@@ -107,22 +108,11 @@ export const DAY_SHORT: Record<DayType, string> = {
   sun: 'CN',
 };
 
-function parseMins(timeStr?: string): number {
-  if (!timeStr || timeStr === '--:--') return -1;
-  const parts = timeStr.trim().split(':');
-  if (parts.length < 2) return -1;
-  const h = parseInt(parts[0], 10);
-  const m = parseInt(parts[1], 10);
-  if (isNaN(h) || isNaN(m)) return -1;
-  return h * 60 + m;
-}
-
 export function calcTaskHours(list: GridTask[]): number {
   let mins = 0;
   for (const t of list) {
-    const s = parseMins(t.startTime);
-    const e = parseMins(t.endTime);
-    if (s >= 0 && e >= 0 && e !== s) mins += (e < s ? 1440 : 0) + e - s;
+    const s = timeToMinutes(t.startTime);
+    if (s >= 0) mins += effectiveEndMinutes(s, timeToMinutes(t.endTime)) - s;
   }
   return Math.round((mins / 60) * 10) / 10;
 }
@@ -174,19 +164,16 @@ export function resolveSemesterDates(
       ? { startISO: sch.startDate.slice(0, 10), endISO: sch.endDate.slice(0, 10) }
       : { startISO: sch.endDate.slice(0, 10), endISO: sch.startDate.slice(0, 10) };
   }
-  const sWeek = Math.max(1, Number(sch.startWeek) || 1);
-  const eWeek = Math.max(sWeek, Number(sch.endWeek) || sWeek);
-  if (sch.startDate || customWeek1StartDate) {
-    const mon1 = getMondayOfDate(sch.startDate || customWeek1StartDate!);
-    const start = new Date(mon1.getTime() + (sWeek - 1) * 7 * 86400000);
-    const end = new Date(mon1.getTime() + (eWeek - 1) * 7 * 86400000 + 6 * 86400000);
-    return { startISO: formatDateToISO(start), endISO: formatDateToISO(end) };
-  }
-  const parsedYear = sch.academicYear ? parseInt(sch.academicYear.slice(0, 4), 10) : NaN;
-  const schYear = Number.isFinite(parsedYear) ? parsedYear : fallbackYear;
-  const rStart = getWeekDateRange(sWeek, schYear).startDate;
-  const rEnd = getWeekDateRange(eWeek, schYear).endDate;
-  return { startISO: formatDateToISO(rStart), endISO: formatDateToISO(rEnd) };
+  const { startISO, endISO } = scheduleWeekBounds(sch, fallbackYear, customWeek1StartDate);
+  return { startISO, endISO };
+}
+
+export function periodAtDate(type: Exclude<ReportPeriodType, 'semester'>, dateISO: string): ReportPeriodSelection {
+  const [year, month] = dateISO.split('-').map(Number);
+  if (type === 'week') return { periodType: type, ...getISOWeek(new Date(dateISO + 'T00:00:00Z')) };
+  if (type === 'month') return { periodType: type, year, month };
+  if (type === 'quarter') return { periodType: type, year, quarter: Math.ceil(month / 3) as 1 | 2 | 3 | 4 };
+  return { periodType: type, year };
 }
 
 export function resolvePeriodRange(
@@ -291,8 +278,8 @@ export function resolvePeriodRange(
         endISO,
         label: labelName,
         shortTag: selectedSchedule.academicYear ? `${labelName} • ${selectedSchedule.academicYear}` : labelName,
-        dateRangeLabel: fmtVnRange(startISO, endISO),
-        daysCount: diffDaysInclusive(startISO, endISO),
+        dateRangeLabel: startISO > endISO ? 'Năm ISO ' + year + ' không có tuần 53' : fmtVnRange(startISO, endISO),
+        daysCount: startISO > endISO ? 0 : diffDaysInclusive(startISO, endISO),
         prevSelection: prevSch
           ? { periodType: 'semester', year, semesterScheduleId: prevSch.id }
           : null,

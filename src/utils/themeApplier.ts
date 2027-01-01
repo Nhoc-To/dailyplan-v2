@@ -1,4 +1,4 @@
-import { AppearanceSettings, BorderPresetType, ColumnKeyType, CustomFontItem, SavedThemeProfile } from '../types/domain';
+import { GRID_COLUMNS, normalizeColumnOrder, AppearanceSettings, BorderPresetType, ColumnKeyType, CustomFontItem, SavedThemeProfile } from '../types/domain';
 import { normalizeHex } from './colorUtils';
 
 import { VALID_THEME_PRESETS, getPresetPalette, isDarkThemePreset, resolveEffectiveThemePalette, isSettingsDark, ThemePresetPalette } from './themePresets';
@@ -36,7 +36,7 @@ export const DEFAULT_APPEARANCE_SETTINGS: AppearanceSettings = {
   taskBorderWidth: 1,
   taskBorderStyle: 'all',
 
-  columnOrder: ['check', 'title', 'cat', 'time', 'timeEnd'],
+  columnOrder: [...GRID_COLUMNS],
   colTimeWidth: 48,
   colCatWidth: 66,
 
@@ -142,14 +142,7 @@ export function getStoredAppearanceSettings(): AppearanceSettings {
     if (raw) {
       const parsed = JSON.parse(raw);
       const merged: AppearanceSettings = { ...DEFAULT_APPEARANCE_SETTINGS, ...parsed };
-      if (Array.isArray(merged.columnOrder) && !merged.columnOrder.includes('timeEnd')) {
-        const timeIdx = merged.columnOrder.indexOf('time');
-        if (timeIdx >= 0) {
-          merged.columnOrder.splice(timeIdx + 1, 0, 'timeEnd');
-        } else {
-          merged.columnOrder.push('timeEnd');
-        }
-      }
+      merged.columnOrder = normalizeColumnOrder(merged.columnOrder);
       if (!merged.ganttBarHeight || merged.ganttBarHeight < 10) {
         merged.ganttBarHeight = 22;
       }

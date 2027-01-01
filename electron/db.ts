@@ -31,7 +31,7 @@ function missing(error: unknown) {
 }
 
 // A recovery copy is never included in the rotation of daily snapshots.
-export function preserveOriginal(file: string, kind: 'damaged' | 'before-import'): string {
+export function preserveOriginal(file: string, kind: 'damaged' | 'before-import' | 'before-relink'): string {
   const source = fs.readFileSync(file);
   const folder = path.join(path.dirname(file), 'recovery');
   fs.mkdirSync(folder, { recursive: true });
@@ -84,9 +84,9 @@ export class AppDatabase {
 
   private saveData(next: PlanData) {
     if (this.readOnly) throw new Error('Tạm dừng ghi. Hãy mở lại hồ sơ.');
-    readPlan(next, undefined, false);
-    writeAtomic(this.filePath, JSON.stringify(next));
-    this.data = next;
+    const validated = readPlan(next, undefined, false);
+    writeAtomic(this.filePath, JSON.stringify(validated));
+    this.data = validated;
   }
 
   public isReadOnly() { return this.readOnly; }
@@ -98,7 +98,12 @@ export class AppDatabase {
   public getFullBackup() { return this.data; }
 
   public commitChange(change: Change) {
-    this.saveData(applyChange(this.data, change));
+    const next = applyChange(this.data, change);
+    if (change.before.categories.some(c => !this.data.areas.some(a => a.id === c.areaId) &&
+      change.after.categories.some(updated => updated.id === c.id && updated.areaId !== c.areaId))) {
+      preserveOriginal(this.filePath, 'before-relink');
+    }
+    this.saveData(next);
   }
 
   public saveArea(area: Area) {
@@ -222,7 +227,7 @@ export class AppDatabase {
 
   public saveAppearanceSettings(settings: AppearanceSettings) {
     this.saveData({ ...this.data, appearanceSettings: settings });
-    return settings;
+    return this.data.appearanceSettings!;
   }
 
   public importFullBackup(value: unknown, expected = this.data): string {

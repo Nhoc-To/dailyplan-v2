@@ -209,7 +209,7 @@ export async function runLinkagesAndHistorySuite(): Promise<void> {
     const mainSrc = readDirSources('electron');
     assert.ok(mainSrc.includes("mainWindow.on('close'"), 'main.ts must intercept window close event');
     assert.ok(mainSrc.includes('isAppQuitting'), 'main.ts must track isAppQuitting');
-    assert.ok(mainSrc.includes('syncSchedulesToWeek'), 'electron daemon must resolve today schedule tasks via syncSchedulesToWeek');
+    assert.ok(mainSrc.includes('reminderTasks('), 'electron daemon must resolve both days in the reminder window');
     assert.ok(mainSrc.includes('channelOs') || mainSrc.includes('displayChannel'), 'electron daemon must respect notification channels');
   });
 

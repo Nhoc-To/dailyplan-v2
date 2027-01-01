@@ -328,6 +328,24 @@ export function computeActiveTaskDates(
   return [...dates];
 }
 
+export function attendanceForSubject(schedule: Schedule, subject: ScheduleSubject, lessons: GridTask[]) {
+  const personal = lessons.filter(t => t.absence === 'personal').length;
+  const hasRecords = Object.values(schedule.weekScheduleOverrides ?? {}).some(rows =>
+    rows.some(o => o.subjectId === subject.id && o.status === 'absent_personal'));
+  const absentCount = hasRecords ? personal : Number(subject.absentCount) || 0;
+  // School cancellations do not require attendance. A separate make-up lesson does.
+  const required = lessons.filter(t => !t.isSuspendedInstance || t.absence === 'personal').length;
+  const total = Number(subject.totalSessions) || required || (absentCount ? 15 : 0);
+  return { absentCount, total, absenceRate: total ? Math.round(absentCount * 100 / total) : 0,
+    isWarning: total > 0 && absentCount * 5 >= total };
+}
+
+export function reminderTasks(schedules: Schedule[], tasks: GridTask[], now: Date, anchor?: string) {
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const lessons = occurrencesInRange(schedules, tasks, formatDateToISO(now), formatDateToISO(tomorrow), anchor);
+  return [...tasks.filter(t => !t.isFromSchedule), ...lessons];
+}
+
 export function occurrencesInRange(schedules: Schedule[], tasks: GridTask[], start: string, end: string, anchor?: string) {
   const byWeek = new Map<string, GridTask[]>();
   const active = schedules.filter(s => s.isActive && s.subjects.length);

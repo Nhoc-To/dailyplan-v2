@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { getISOWeek, getWeekInfoByOffset, calculateAcademicWeek } from '../../utils/dateUtils.js';
-import { parseCustomWeeksString, formatWeeksList, generateEvenWeeks, generateOddWeeks, STREAMLINED_CLASS_TYPES, detectScheduleConflicts } from '../../utils/scheduleUtils.js';
+import { invalidWeekToken, parseCustomWeeksString, formatWeeksList, generateEvenWeeks, generateOddWeeks, STREAMLINED_CLASS_TYPES, detectScheduleConflicts } from '../../utils/scheduleUtils.js';
 import { DEFAULT_SCHEDULES, TaskService } from '../../services/taskService.js';
 import { classMeetingUrl } from '../../utils/urlUtils.js';
 import { changeOverride } from '../../services/planChanges.js';
@@ -13,6 +13,11 @@ export async function runScheduleOverridesSuite(): Promise<void> {
   console.log('\n🚀 12. Testing V2 Standardization & Schedule Overrides (FR-02, FR-03, FR-10, FR-11):');
   await test('parseCustomWeeksString accurately parses ranges and comma-delimited strings', () => {
     assert.deepStrictEqual(parseCustomWeeksString(''), []);
+    assert.deepStrictEqual(parseCustomWeeksString('2abc, 3.5, 54'), []);
+    for (const token of ['0', '54', '5-2', '2abc', '3.5', '3-54']) assert.equal(invalidWeekToken(token, 1, 53), token);
+    assert.equal(invalidWeekToken('2, 2, 50 – 55', 2, 55), undefined);
+    assert.deepEqual(parseCustomWeeksString('2, 2, 53–55', 55), [2, 53, 54, 55]);
+    assert.deepEqual(generateOddWeeks(52, 55), [53, 55]);
     assert.deepStrictEqual(parseCustomWeeksString('52-99999999999999999999999999'), [52, 53]);
     assert.deepStrictEqual(parseCustomWeeksString('6, 8-10, 15'), [6, 8, 9, 10, 15]);
     assert.deepStrictEqual(parseCustomWeeksString('1-3; 5'), [1, 2, 3, 5]);

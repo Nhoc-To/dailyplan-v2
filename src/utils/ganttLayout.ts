@@ -42,6 +42,27 @@ export function timeToMinutes(timeStr?: string): number {
   return h * 60 + m;
 }
 
+// A saved end before the start denotes an overnight event. Missing or equal ends
+// have the same one-hour default as iCalendar, without rewriting legacy tasks.
+export function effectiveEndMinutes(start: number, end: number) {
+  if (start < 0) return -1;
+  if (end < 0 || end === start) return start + 60;
+  return end < start ? end + 1440 : end;
+}
+
+export function editTaskTime(task: Pick<GridTask, 'startTime' | 'endTime'>, field: 'startTime' | 'endTime', value: string) {
+  let { startTime, endTime } = task;
+  const next = value === '--:--' ? '' : value;
+  if (field === 'startTime') {
+    startTime = next;
+    if (next && timeToMinutes(endTime) <= timeToMinutes(next)) endTime = addMinutesToTime(next);
+  } else {
+    endTime = next === '00:00' ? '24:00' : next;
+    if (endTime && (!startTime || timeToMinutes(startTime) >= timeToMinutes(endTime))) startTime = subtractMinutesFromTime(endTime);
+  }
+  return { startTime, endTime };
+}
+
 export function ganttRect(start: number, end: number, slotHeight: number, base: number, limit: number) {
   const visibleStart = Math.max(start, base);
   return {
@@ -65,8 +86,7 @@ export function layoutEventsForDay(
     .filter(t => t.startTime && t.startTime !== '--:--')
     .map(t => {
       const sm = timeToMinutes(t.startTime);
-      let em = timeToMinutes(t.endTime);
-      if (em <= sm) em = sm + 15;
+      const em = effectiveEndMinutes(sm, timeToMinutes(t.endTime));
       return { task: t, startMins: sm, endMins: em };
     })
     .filter(ev => ev.endMins > baseMins && ev.startMins < limitMins)
@@ -155,8 +175,7 @@ export function countHiddenOutsideHours(
     if (!t.title || !t.title.trim() || !t.startTime || t.startTime === '--:--') return false;
     const sm = timeToMinutes(t.startTime);
     if (sm < 0) return false;
-    let em = timeToMinutes(t.endTime);
-    if (em <= sm) em = sm + 15;
+    const em = effectiveEndMinutes(sm, timeToMinutes(t.endTime));
     return em <= baseMins || sm >= limitMins;
   }).length;
 }
@@ -225,8 +244,7 @@ export function calculateClusterDragOffsets(
 
     const oldSm = timeToMinutes(task.startTime);
     const oldEm = timeToMinutes(task.endTime);
-    let dur = 60;
-    if (oldSm >= 0 && oldEm > oldSm) dur = oldEm - oldSm;
+    const dur = oldSm >= 0 ? effectiveEndMinutes(oldSm, oldEm) - oldSm : 60;
     const baseSm = oldSm >= 0 ? oldSm : newStartMins;
     const shiftedSm = Math.max(0, Math.min(24 * 60 - dur, baseSm + deltaMins));
     const shiftedEm = Math.min(24 * 60, shiftedSm + dur);

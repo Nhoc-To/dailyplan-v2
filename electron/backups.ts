@@ -22,7 +22,9 @@ function verify(file: string, day: string, expected?: string) {
     !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0, 10) !== day ||
     data.version !== '2.0' || !data.exportedAt) throw new Error('Không xác minh được bản sao ' + file);
   readPlan(data);
-  return data.exportedAt as string;
+  return { lastSuccess: data.exportedAt as string,
+    ...(Array.isArray(data.recoveredAreas) && data.recoveredAreas.every((v: unknown) => typeof v === 'string')
+      ? { recoveredAreas: data.recoveredAreas as string[] } : {}) };
 }
 
 export function backupPayload(db: AppDatabase, now = new Date()) {
@@ -42,6 +44,16 @@ export function backupPayload(db: AppDatabase, now = new Date()) {
     if (usedAreas.has(a.id) && !areas.some(row => row.id === a.id)) areas.push(a);
   }
 
+  // Preserve missing custom IDs in the copy so restored groups can be renamed.
+  const knownAreas = new Set(areas.map(a => a.id));
+  const recoveredAreas: string[] = [];
+  for (const id of usedAreas) {
+    if (!id || knownAreas.has(id)) continue;
+    const groups = categories.filter(c => c.areaId === id).map(c => c.name).join(', ');
+    recoveredAreas.push(groups || id);
+    areas.push({ id, name: 'Cần rà soát · ' + (groups || id), color: '#64748b', icon: 'Folder', orderIndex: areas.length });
+  }
+
   // Keep historical classes whose subject was deleted as independent tasks on restore.
   const slot = (t: GridTask) => [t.year, t.weekNumber, t.dayType, t.rowIndex].join('/');
   const occupied = new Set(plan.tasks.filter(t => !t.isFromSchedule).map(slot));
@@ -53,7 +65,7 @@ export function backupPayload(db: AppDatabase, now = new Date()) {
     occupied.add(slot(copy));
     return copy;
   });
-  const data = { ...plan, areas, categories, tasks, version: '2.0', exportedAt: now.toISOString() };
+  const data = { ...plan, areas, categories, tasks, ...(recoveredAreas.length ? { recoveredAreas } : {}), version: '2.0', exportedAt: now.toISOString() };
   readPlan(data);
   return data;
 }
@@ -111,8 +123,8 @@ export class DailyBackups {
         expected = JSON.stringify({ ...backupPayload(this.db, now), snapshot: marker, localDate: day });
         writeAtomic(file, expected);
       }
-      const lastSuccess = verify(file, day, expected);
-      this.status = { directory, custom: Boolean(selected), lastSuccess };
+      const verified = verify(file, day, expected);
+      this.status = { directory, custom: Boolean(selected), ...verified };
 
       const owned = fs.readdirSync(directory).sort().filter(name => {
         const date = filename.exec(name)?.[1];

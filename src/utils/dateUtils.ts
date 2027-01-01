@@ -88,6 +88,12 @@ export function teachingWeekDates(week: number, anchor: string | number, exactEn
   };
 }
 
+export function scheduleWeekBounds(s: Pick<Schedule, 'startDate' | 'startWeek' | 'endWeek'>, year = getISOWeek(new Date()).year, sharedStart?: string) {
+  const anchor = s.startDate || sharedStart || year;
+  const last = typeof anchor === 'number' ? Math.min(s.endWeek, getISOWeeksInYear(anchor)) : s.endWeek;
+  return { last, startISO: teachingWeekDates(s.startWeek, anchor).start, endISO: teachingWeekDates(last, anchor).end };
+}
+
 export function formatScheduleRange(
   s: Pick<Schedule, 'startDate' | 'endDate' | 'startWeek' | 'endWeek' | 'applyMode'>,
   isoYear?: number, sharedStart?: string
@@ -100,12 +106,10 @@ export function formatScheduleRange(
   const { startWeek, endWeek } = s;
   if (!Number.isInteger(startWeek) || !Number.isInteger(endWeek) ||
       startWeek < 1 || endWeek > 53 || startWeek > endWeek) return '';
-  const anchor = s.startDate || sharedStart || isoYear;
-  if (!anchor) return '';
-  const last = typeof anchor === 'number' ? Math.min(endWeek, getISOWeeksInYear(anchor)) : endWeek;
+  if (!s.startDate && !sharedStart && !isoYear) return '';
+  const { last, startISO, endISO } = scheduleWeekBounds(s, isoYear, sharedStart);
   if (startWeek > last) return 'Năm ISO ' + isoYear + ' không có tuần ' + startWeek + '.';
-  const dates = (week: number) => teachingWeekDates(week, anchor);
-  return label(startWeek, dates(startWeek).start) + ' – ' + label(last, dates(last).end);
+  return label(startWeek, startISO) + ' – ' + label(last, endISO);
 }
 
 export function weekLabels(info: WeekInfo) {

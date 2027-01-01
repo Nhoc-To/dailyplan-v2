@@ -2,7 +2,7 @@ import { DAY_NAMES } from '../../utils/productivityTypes';
 import React, { useState, useEffect, useRef } from 'react';
 import { ScheduleSubject, DayType, ScheduleSessionType, SubjectClassType } from '../../types/domain';
 import { X, Check, BookOpen, Activity, Globe, Hash, MapPin, Clock, User, Layers } from 'lucide-react';
-import { calculateSubjectEndTime, calculatePeriodTimeRange, parseCustomWeeksString, formatWeeksList } from '../../utils/scheduleUtils';
+import { calculateSubjectEndTime, calculatePeriodTimeRange, parseCustomWeeksString, invalidWeekToken, formatWeeksList } from '../../utils/scheduleUtils';
 import { SubjectWeekSettingsSection } from './SubjectWeekSettingsSection';
 
 interface SubjectInlineEditorProps {
@@ -129,22 +129,29 @@ export const SubjectInlineEditor: React.FC<SubjectInlineEditorProps> = ({
     return () => dialog.close();
   }, []);
 
+  const [keepOnline, setKeepOnline] = useState(initialSubject?.classType !== 'blearning');
+  const mixed = classType === 'blearning' || classType === 'suspended';
+  const onlineInput = mixed || keepOnline ? onlineWeeksStr : '';
+  const invalidWeek = [frequency === 'custom' ? customWeeksStr : '', onlineInput, practiceWeeksStr]
+    .map(value => invalidWeekToken(value, subStartWeek, subEndWeek)).find(Boolean);
   const rangeError = !startTime || !endTime || startTime >= endTime
     ? 'Giờ kết thúc phải sau giờ bắt đầu.' :
     !Number.isInteger(subStartWeek) || !Number.isInteger(subEndWeek) || subStartWeek < scheduleStartWeek ||
     subStartWeek > subEndWeek || subEndWeek > scheduleEndWeek
       ? `Chọn tuần trong phạm vi TKB từ tuần ${scheduleStartWeek} đến tuần ${scheduleEndWeek}.` :
-      frequency === 'custom' && !parseCustomWeeksString(customWeeksStr).some(w => w >= subStartWeek && w <= subEndWeek)
+      invalidWeek ? `Tuần “${invalidWeek}” không hợp lệ. Nhập tuần ${subStartWeek}–${subEndWeek} hoặc khoảng tăng dần.` :
+      frequency === 'custom' && !parseCustomWeeksString(customWeeksStr, scheduleEndWeek).length
         ? 'Nhập ít nhất một tuần trong khoảng tuần của môn.' : '';
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!name.trim() || rangeError) return;
 
-    const parsedOnlineWeeks = parseCustomWeeksString(onlineWeeksStr);
-    const parsedCustomWeeks = parseCustomWeeksString(customWeeksStr);
-    const parsedPracticeWeeks = parseCustomWeeksString(practiceWeeksStr);
+    const parsedOnlineWeeks = parseCustomWeeksString(onlineInput, scheduleEndWeek);
+    const parsedCustomWeeks = parseCustomWeeksString(customWeeksStr, scheduleEndWeek);
+    const parsedPracticeWeeks = parseCustomWeeksString(practiceWeeksStr, scheduleEndWeek);
 
     const savedSubject: ScheduleSubject = {
+      ...initialSubject,
       id: initialSubject?.id || `subj-${Date.now()}`,
       scheduleId,
       dayType: initialSubject?.dayType || dayType,
@@ -332,7 +339,10 @@ export const SubjectInlineEditor: React.FC<SubjectInlineEditorProps> = ({
               key={p.type} aria-pressed={classType === p.type}
               type="button"
               className={`inline-type-pill pill-${p.type} ${classType === p.type ? 'active' : ''}`}
-              onClick={() => setClassType(p.type)}
+              onClick={() => {
+                if (classType === 'blearning' && p.type !== 'blearning') setKeepOnline(false);
+                setClassType(p.type);
+              }}
               title={`Chọn loại: ${p.label}`}
             >
               {p.icon}
@@ -371,8 +381,13 @@ export const SubjectInlineEditor: React.FC<SubjectInlineEditorProps> = ({
             </div>
           </div>
         </div>
+        {!mixed && onlineWeeksStr && (
+          <label><input type="checkbox" checked={keepOnline} onChange={e => setKeepOnline(e.target.checked)} />
+            {' '}Giữ các tuần trực tuyến đã chọn ({onlineWeeksStr})
+          </label>
+        )}
         <SubjectWeekSettingsSection
-          startWeek={subStartWeek} endWeek={subEndWeek}
+          startWeek={subStartWeek} endWeek={Math.min(scheduleEndWeek, subEndWeek)}
           classType={classType}
           frequency={frequency}
           setFrequency={setFrequency}
@@ -382,7 +397,7 @@ export const SubjectInlineEditor: React.FC<SubjectInlineEditorProps> = ({
           setPracticeRoom={setPracticeRoom}
           practiceWeeksStr={practiceWeeksStr}
           setPracticeWeeksStr={setPracticeWeeksStr}
-          onlineWeeksStr={onlineWeeksStr}
+          onlineWeeksStr={onlineInput}
           setOnlineWeeksStr={setOnlineWeeksStr}
           onlineUrl={onlineUrl}
           setOnlineUrl={setOnlineUrl}

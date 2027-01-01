@@ -1,7 +1,7 @@
 import { makeupKey } from './scheduleSync';
 import { classMeetingUrl } from '../utils/urlUtils';
-import type { FullDatabaseBackup } from '../types/domain';
-import { getDateStrForTask, getISOWeeksInYear } from '../utils/dateUtils';
+import { normalizeColumnOrder, type FullDatabaseBackup } from '../types/domain';
+import { getDateStrForTask, getISOWeeksInYear, semesterWeeks } from '../utils/dateUtils';
 
 export type PlanData = Omit<FullDatabaseBackup, 'version' | 'exportedAt'>;
 const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -77,7 +77,8 @@ export function readPlan(value: unknown, current?: PlanData, importing = true): 
     requireField(!appearanceSettings.customWeek1StartDate || date(appearanceSettings.customWeek1StartDate), 'customWeek1StartDate');
   }
   const data = { areas: value.areas, categories: value.categories, tasks: value.tasks,
-    schedules, ...(appearanceSettings === undefined ? {} : { appearanceSettings }) } as PlanData;
+    schedules, ...(appearanceSettings === undefined ? {} : { appearanceSettings: appearanceSettings.columnOrder === undefined
+      ? appearanceSettings : { ...appearanceSettings, columnOrder: normalizeColumnOrder(appearanceSettings.columnOrder) } }) } as PlanData;
   data.areas.forEach((a, i) => {
     requireField(text(a.name) && string(a.icon) && string(a.color) && Number.isFinite(a.orderIndex), 'areas[' + i + ']');
   });
@@ -91,6 +92,7 @@ export function readPlan(value: unknown, current?: PlanData, importing = true): 
     }
   });
   const subjects = new Set<string>();
+  const occurrenceKeys = new Set<string>();
   data.schedules.forEach((s, i) => {
     const p = 'schedules[' + i + ']';
     requireField(text(s.name) && typeof s.isActive === 'boolean' && string(s.createdAt) &&
@@ -99,6 +101,7 @@ export function readPlan(value: unknown, current?: PlanData, importing = true): 
     requireField((!s.startDate || date(s.startDate)) && (!s.endDate || date(s.endDate)) &&
       (!s.endDate || (s.startDate && s.startDate <= s.endDate)) &&
       (s.applyMode !== 'date' || (s.startDate && s.endDate)), p + '.startDate');
+    const maxWeek = Math.max(53, semesterWeeks(s));
     const local = ids(s.subjects, p + '.subjects');
     s.subjects.forEach((sub, j) => {
       const q = p + '.subjects[' + j + ']';
@@ -109,8 +112,12 @@ export function readPlan(value: unknown, current?: PlanData, importing = true): 
       requireField(time(sub.startTime) && end(sub.endTime) && sub.startTime < sub.endTime, q + '.startTime');
       for (const key of ['customWeeks','onlineWeeks','practiceWeeks'] as const) {
         const weeks = sub[key];
-        requireField(weeks === undefined || (Array.isArray(weeks) && weeks.every(w => integer(w, 1, 53))), q + '.' + key);
+        requireField(weeks === undefined || (Array.isArray(weeks) && weeks.every(w => integer(w, 1, maxWeek))), q + '.' + key);
       }
+      // Existing task IDs concatenate these two identifiers before the ISO week.
+      const key = s.id + '-' + sub.id;
+      requireField(!importing || !occurrenceKeys.has(key), q + '.id (trùng mã buổi học)');
+      occurrenceKeys.add(key);
       subjects.add(sub.id);
     });
     if (s.weekScheduleOverrides === undefined) return;

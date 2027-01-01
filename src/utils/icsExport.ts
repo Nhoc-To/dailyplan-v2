@@ -1,5 +1,6 @@
 import { GridTask } from '../types/domain';
 import { getDateStrForTask } from './dateUtils';
+import { effectiveEndMinutes } from './ganttLayout';
 import { parseTimeToMinutes as timeToMinutes } from './productivityTypes';
 
 const UTF8 = new TextEncoder();
@@ -90,9 +91,7 @@ export function exportTasksToIcs(tasks: GridTask[], options?: IcsExportOptions):
     if (task.subjectOnlineUrl) descParts.push(`Online: ${task.subjectOnlineUrl}`);
 
     if (isEvent && dateISO) {
-      const endMins = timeToMinutes(task.endTime);
-      const effectiveEnd = endMins < 0 || endMins === startMins ? startMins + 60 :
-        endMins + (endMins < startMins ? 1440 : 0);
+      const effectiveEnd = effectiveEndMinutes(startMins, timeToMinutes(task.endTime));
 
       lines.push('BEGIN:VEVENT');
       lines.push(`UID:${safeUid}`);

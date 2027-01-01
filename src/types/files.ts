@@ -2,6 +2,7 @@ export type BackupStatus = {
   directory: string;
   custom: boolean;
   lastSuccess?: string;
+  recoveredAreas?: string[];
   error?: string;
 };
 

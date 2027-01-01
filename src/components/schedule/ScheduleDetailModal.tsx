@@ -37,8 +37,8 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
   const schedule = initialSchedule.applyMode ? initialSchedule : { ...initialSchedule,
     applyMode: initialSchedule.startDate && initialSchedule.endDate ? 'date' as const : 'week' as const };
   const rangeError = draft.error;
-  const setSchedule = (next: React.SetStateAction<Schedule>) =>
-    draft.edit(typeof next === 'function' ? next(schedule) : next);
+  const setSchedule = useCallback((next: React.SetStateAction<Schedule>) =>
+    draft.edit(typeof next === 'function' ? next(schedule) : next), [draft.edit, schedule]);
 
   // Undo/Redo stacks for TKB subjects
   const [subjectHistory, setSubjectHistory] = useState<Schedule['subjects'][]>([]);
@@ -48,7 +48,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
     setSubjectHistory(prev => [...prev.slice(-30), schedule.subjects || []]);
     setSubjectRedoHistory([]);
     setSchedule(updated);
-  }, [schedule]);
+  }, [setSchedule, schedule]);
 
   const handleUndo = useCallback(() => {
     if (subjectHistory.length === 0) return;
@@ -56,7 +56,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
     setSubjectHistory(prev => prev.slice(0, prev.length - 1));
     setSubjectRedoHistory(prev => [...prev, schedule.subjects || []]);
     setSchedule(prev => ({ ...prev, subjects: prevSubjects }));
-  }, [subjectHistory, schedule]);
+  }, [subjectHistory, schedule, setSchedule]);
 
   const handleRedo = useCallback(() => {
     if (subjectRedoHistory.length === 0) return;
@@ -64,7 +64,7 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
     setSubjectRedoHistory(prev => prev.slice(0, prev.length - 1));
     setSubjectHistory(prev => [...prev, schedule.subjects || []]);
     setSchedule(prev => ({ ...prev, subjects: nextSubjects }));
-  }, [subjectRedoHistory, schedule]);
+  }, [subjectRedoHistory, schedule, setSchedule]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

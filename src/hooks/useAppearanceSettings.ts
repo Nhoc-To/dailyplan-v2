@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { AppearanceSettings, BorderPresetType, ColumnKeyType, ElementCustomStyle } from '../types/domain';
+import { normalizeColumnOrder, AppearanceSettings, BorderPresetType, ColumnKeyType, ElementCustomStyle } from '../types/domain';
 import {
   DEFAULT_APPEARANCE_SETTINGS,
   getStoredAppearanceSettings,
@@ -34,7 +34,7 @@ export function useAppearanceSettings() {
         const saved = await window.api?.getAppearanceSettings?.();
         if (!active) return;
         if (saved) {
-          const loaded = { ...DEFAULT_APPEARANCE_SETTINGS, ...saved };
+          const loaded = { ...DEFAULT_APPEARANCE_SETTINGS, ...saved, columnOrder: normalizeColumnOrder(saved.columnOrder) };
           persisted.current = loaded;
           setSettings(loaded);
         }
@@ -184,6 +184,7 @@ export function useAppearanceSettings() {
       return {
         ...DEFAULT_APPEARANCE_SETTINGS,
         ...target.settings,
+        columnOrder: normalizeColumnOrder(target.settings.columnOrder),
         savedProfiles: prev.savedProfiles,
         notificationSettings: prev.notificationSettings,
       };

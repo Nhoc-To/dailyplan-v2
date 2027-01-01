@@ -92,22 +92,30 @@ export const STREAMLINED_CLASS_TYPES: { type: SubjectClassType; label: string; c
 /**
  * Phân tích chuỗi tuần tùy biến (ví dụ: "6, 8-12, 15") thành mảng các số nguyên tuần
  */
-export function parseCustomWeeksString(input: string): number[] {
+function weekTokens(input: string) {
+  return input.replace(/\s*[-–—]\s*/g, '-').split(/[,;\s]+/).filter(Boolean);
+}
+
+export function invalidWeekToken(input: string, first: number, last: number) {
+  return weekTokens(input).find(token => {
+    const [start, end = start] = token.split('-').map(Number);
+    return !/^\d+(-\d+)?$/.test(token) || start < first || end > last || start > end;
+  });
+}
+
+export function parseCustomWeeksString(input: string, maxWeek = 53): number[] {
   if (!input || !input.trim()) return [];
   const result = new Set<number>();
-  // Normalize whitespace around ranges like "12 - 14" to "12-14"
-  const normalized = input.replace(/\s*[-–—]\s*/g, '-');
-  const parts = normalized.split(/[,;\s]+/).filter(Boolean);
-  for (const part of parts) {
+  for (const part of weekTokens(input)) {
     const rangeMatch = part.match(/^(\d+)-(\d+)$/);
     if (rangeMatch) {
       const start = parseInt(rangeMatch[1], 10);
       const end = parseInt(rangeMatch[2], 10);
-      const last = Math.min(53, Math.max(start, end));
+      const last = Math.min(maxWeek, Math.max(start, end));
       for (let w = Math.max(1, Math.min(start, end)); w <= last; w++) result.add(w);
-    } else {
-      const num = parseInt(part, 10);
-      if (!isNaN(num) && num >= 1 && num <= 53) {
+    } else if (/^\d+$/.test(part)) {
+      const num = Number(part);
+      if (!isNaN(num) && num >= 1 && num <= maxWeek) {
         result.add(num);
       }
     }
@@ -146,7 +154,7 @@ export function formatWeeksList(weeks?: number[]): string {
 
 export function generateEvenWeeks(startWeek = 1, endWeek = 20): number[] {
   const list: number[] = [];
-  for (let w = Math.max(1, startWeek); w <= Math.min(53, endWeek); w++) {
+  for (let w = Math.max(1, startWeek); w <= endWeek; w++) {
     if (w % 2 === 0) list.push(w);
   }
   return list;
@@ -154,7 +162,7 @@ export function generateEvenWeeks(startWeek = 1, endWeek = 20): number[] {
 
 export function generateOddWeeks(startWeek = 1, endWeek = 20): number[] {
   const list: number[] = [];
-  for (let w = Math.max(1, startWeek); w <= Math.min(53, endWeek); w++) {
+  for (let w = Math.max(1, startWeek); w <= endWeek; w++) {
     if (w % 2 !== 0) list.push(w);
   }
   return list;

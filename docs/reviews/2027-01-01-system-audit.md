@@ -1,5 +1,32 @@
 # DailyPlan V2 · Kiểm tra hệ thống ngày 01/01/2027
 
+## Kết quả sau khi sửa ngày 01/01/2027
+
+Đã xử lý các mục A1–A4, B1–B5 và C1–C5 dưới đây. Phần **Kiểm tra ban đầu** giữ lại cách tái hiện ở phiên bản cũ.
+
+| Mục | Kết quả kiểm tra lại |
+| --- | --- |
+| A1, A2 | Electron ghi được ba lần sửa môn liên tiếp bằng nút Lưu và Ctrl+S. Tệp lưu giữ giảng viên thực hành, số buổi nghỉ và tổng số buổi. |
+| A3 | Với một lĩnh vực tự tạo bị thiếu, cả bản xuất thủ công và tự động giữ mã ban đầu trong mục “Cần rà soát”. Trong Mục tiêu năm, chọn lĩnh vực rồi bấm **Liên kết**. Đã đọc lại liên kết sau khi mở lại và xác minh bản gốc riêng trong thư mục recovery. Dữ liệu sai cấu trúc hoặc thiếu mã loại việc không xác định vẫn bị chặn. |
+| A4 | Mảng cột rỗng phục hồi đủ 5 cột và 192 ô nhập trong hồ sơ mẫu. Thử thêm mảng thiếu, dư, lặp và thứ tự hợp lệ. |
+| B1 | Chọn 08:00 từ bảng, thanh nhập hiện 08:00–09:00. Đổi giờ bắt đầu thành 10:00 trên thanh nhập, cả hai và tệp lưu cùng ghi 10:00–11:00. Với dữ liệu cũ, giờ kết thúc sớm hơn được hiểu là qua đêm. Thiếu giờ kết thúc hoặc giờ trùng nhau dùng thời lượng mặc định 60 phút. |
+| B2, B3 | Ngày 01/01/2027 mở từ tuần ISO 53/2026 ra tháng 1/2027. TKB chưa có mốc, chọn năm ISO 2027 và tuần 1–53 cho ra đúng 52 tuần, 04/01/2027–02/01/2028. |
+| B4 | Chuyển B-Learning sang Lý thuyết bỏ các tuần online cũ theo mặc định. Có ô chọn giữ lại. Ngoại lệ theo buổi được quản lý riêng. |
+| B5 | Môn 11 buổi nghỉ cá nhân 2 buổi, hộp thoại và báo cáo đều hiện 18%, tổng 11 buổi. Trường hủy một buổi thì còn 10, cảnh báo ở 20%. Buổi bù riêng được tính là buổi phải dự. Tổng buổi khai báo riêng của môn được ưu tiên nếu có. |
+| C1, C2 | Kiểm thử bộ lập lịch chặn nhắc lại có tên, phòng hoặc link cũ. Lớp 00:10 thứ Hai nhận nhắc từ tối Chủ nhật trong khoảng đã đặt, không lặp sau 00:00. |
+| C3, C4 | Form báo tuần sai hoặc ngoài giới hạn, hỗ trợ tuần sau 53 nếu học theo khoảng ngày đủ dài. Chặn nhập cặp ID có thể tạo cùng mã buổi học. |
+| C5 | Trình kiểm thử kiểm tra phiên bản và đối chiếu tệp chính, hai preload và trang đầu với bản vừa build. Có thể đặt `DAILYPLAN_PACKAGE_DIR` trỏ đến thư mục chứa `resources/app.asar`. |
+
+### Xác minh trên Windows x64
+
+- `npm test` đạt 4/4 ca chuẩn bị môi trường và 238/238 ca ứng dụng. Bộ ứng dụng cũng đạt ở UTC, Asia/Ho_Chi_Minh và America/New_York.
+- `npm run build`, `npm run test:desktop -- --extended` và lượt `--packaged --extended` đều qua. Thử cả lỗi ghi khi đóng và thử lại với dữ liệu gốc còn nguyên.
+- Kiểm tra thêm 4.312 tổ hợp đồng bộ, báo cáo và xuất tuần. Kiểm tra ngày ISO trên 36.525 ngày dương lịch từ 2000 đến hết 2099 và 5.218 tuần ISO. Không ghi nhận sai khác.
+- Mỗi lượt mở rộng thử 30 tổ hợp màn hình, kích thước và chủ đề. Kiểm tra thêm mức thu phóng 125% và 150%. Tại ô hẹp, **TT** là **Trực tuyến**.
+- Các phép thử dùng hồ sơ tạm. Chưa kiểm tra hệ điều hành Ubuntu, bộ cài, thông báo hệ điều hành thật, thiết bị in hoặc dữ liệu cá nhân.
+
+## Kiểm tra ban đầu
+
 **Mốc kiểm tra** `ca4d4a4` · Windows x64 · Node 22.18.0 · Electron 43.8.6 · UTC+7.
 
 **Đề xuất hoãn phát hành** cho tới khi xử lý được hai lỗi đầu tiên. Sửa môn liên tiếp có thể bị khóa lưu. Chỉ đổi tên môn cũng có thể làm mất thông tin chuyên cần và giảng viên thực hành. Cả hai đều xảy ra trong hồ sơ thử nghiệm riêng.

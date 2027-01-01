@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo, Suspense, lazy } from 'react';
 import { DayType, ColumnKeyType, NavigationTabType, GridTask } from './types/domain';
+import { reminderTasks } from './services/scheduleSync';
 import { TaskService, computeActiveTaskDates } from './services/taskService';
 import { ReportPeriodSelection } from './utils/periodAnalytics';
-import { getDayColumnsForWeek, firstTeachingWeek, teachingWeekDates, semesterWeeks, calculateStats, calculateAcademicWeek, getISOWeek, getWeekDateRange } from './utils/dateUtils';
+import { getDayColumnsForWeek, firstTeachingWeek, teachingWeekDates, semesterWeeks, calculateStats, calculateAcademicWeek } from './utils/dateUtils';
 import { reorderColumnKeys, getPresetPalette, isSettingsDark, resolveEffectiveThemePalette } from './utils/themeApplier';
 import { ExportRangeDialog } from './components/excel/ExportRangeDialog';
 import { HeaderBar } from './components/layout/HeaderBar';
@@ -187,11 +188,8 @@ export const App: React.FC = () => {
     });
   }, [appearanceSettings, updateAppearanceSettings]);
 
-  const todayNotificationTasks = useMemo(() => {
-    const { weekNumber: tw, year: ty } = getISOWeek(new Date());
-    const todayAcad = fallbackAnchor ? calculateAcademicWeek(getWeekDateRange(tw, ty).startDate, fallbackAnchor) : undefined;
-    return TaskService.syncSchedulesToWeek(schedules, allTasks, tw, ty, todayAcad);
-  }, [allTasks, schedules, fallbackAnchor, today]);
+  const todayNotificationTasks = useMemo(() =>
+    reminderTasks(schedules, rows.tasks, new Date(), fallbackAnchor), [rows.tasks, schedules, fallbackAnchor, today]);
 
   const overlayPalette = useMemo(() => {
     const p = resolveEffectiveThemePalette(appearanceSettings);

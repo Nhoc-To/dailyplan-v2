@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import type { GridTask, DayType } from '../../types/domain';
 import { getDateStrForTask } from '../../utils/dateUtils';
 import { buildPeriodAnalyticsReport } from '../../utils/periodAnalytics';
+import { calcTaskHours } from '../../utils/periodRangeResolver';
+import { editTaskTime, layoutEventsForDay } from '../../utils/ganttLayout';
+import { exportTasksToIcs } from '../../utils/icsExport';
 import { planReportMove } from '../../utils/reportActions';
 import { test } from '../testHarness';
 
@@ -24,6 +27,21 @@ export function reportYearFixture() {
 const report = (tasks: GridTask[]) => buildPeriodAnalyticsReport({ periodType: 'year', year: 2026 }, tasks, []);
 
 export async function runReportActionsSuite() {
+  await test('Time edits keep the grid, timeline, analytics and iCalendar aligned', () => {
+    assert.deepEqual(editTaskTime(base, 'startTime', '10:00'), { startTime: '10:00', endTime: '11:00' });
+    assert.deepEqual(editTaskTime(base, 'endTime', '00:15'), { startTime: '00:00', endTime: '00:15' });
+    assert.equal(editTaskTime(base, 'startTime', '23:45').endTime, '24:00');
+    for (const [endTime, hours, icsEnd] of [
+      ['', 1, '20260105T110000'], ['10:00', 1, '20260105T110000'], ['09:00', 23, '20260106T090000'],
+    ] as const) {
+      const tasks = [{ ...base, startTime: '10:00', endTime }];
+      const [event] = layoutEventsForDay(tasks);
+      assert.equal(event.endMins - event.startMins, hours * 60);
+      assert.equal(calcTaskHours(tasks), hours);
+      assert.equal(report(tasks).productivity.totalHoursScheduled, hours);
+      assert.ok(exportTasksToIcs(tasks).includes('DTEND:' + icsEnd));
+    }
+  });
   await test('T07 annual report separates 1,805 items by date and identifies the actual conflicting IDs', () => {
     const rows = reportYearFixture();
     assert.equal(rows.length, 1805);

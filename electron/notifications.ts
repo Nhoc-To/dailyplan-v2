@@ -10,8 +10,8 @@ import {
   ReminderNotification,
   sanitizeCustomSoundFile,
 } from '../src/utils/notificationScheduler';
-import { calculateAcademicWeek, formatDateToISO, getISOWeek, getWeekDateRange } from '../src/utils/dateUtils';
-import { syncSchedulesToWeek } from '../src/services/scheduleSync';
+import { formatDateToISO } from '../src/utils/dateUtils';
+import { reminderTasks } from '../src/services/scheduleSync';
 import {
   NotificationTestTarget,
   resolveNotificationDeliveryMode,
@@ -173,12 +173,7 @@ export class NotificationDaemonManager {
     const allTasks = this.db.getAllTasks();
     const schedules = this.db.getSchedules?.() || [];
 
-    const { weekNumber: isoWeek, year: isoYear } = getISOWeek(now);
-    const { startDate: wStart } = getWeekDateRange(isoWeek, isoYear);
-    const appearance = this.db.getAppearanceSettings();
-    const anchor = appearance?.customWeek1StartDate;
-    const effectiveWeek = anchor ? calculateAcademicWeek(wStart, anchor) : undefined;
-    return syncSchedulesToWeek(schedules, allTasks, isoWeek, isoYear, effectiveWeek);
+    return reminderTasks(schedules, allTasks, now, this.db.getAppearanceSettings()?.customWeek1StartDate);
   }
 
   public dispatchOsNotification(
@@ -346,7 +341,9 @@ export class NotificationDaemonManager {
         const now = new Date();
         const todayISO = formatDateToISO(now);
         if (this.lastDateStr && this.lastDateStr !== todayISO) {
-          this.notifiedKeys.clear();
+          for (const key of this.notifiedKeys) {
+            if (!key.startsWith(todayISO + ':')) this.notifiedKeys.delete(key);
+          }
         }
         this.lastDateStr = todayISO;
 

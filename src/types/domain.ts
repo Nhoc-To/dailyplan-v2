@@ -195,7 +195,15 @@ export type ThemePresetType =
   | CanonicalThemePreset
   | 'custom';
 export type BorderPresetType = 'all' | 'horizontal' | 'dashed' | 'dotted' | 'thick-bottom' | 'none';
-export type ColumnKeyType = 'check' | 'title' | 'cat' | 'time' | 'timeEnd';
+export const GRID_COLUMNS = ['check', 'title', 'cat', 'time', 'timeEnd'] as const;
+export type ColumnKeyType = typeof GRID_COLUMNS[number];
+
+export function normalizeColumnOrder(value: unknown): ColumnKeyType[] {
+  const valid = Array.isArray(value) ? value.filter((key): key is ColumnKeyType => GRID_COLUMNS.includes(key)) : [];
+  const order = [...new Set(valid)];
+  if (order.includes('time') && !order.includes('timeEnd')) order.splice(order.indexOf('time') + 1, 0, 'timeEnd');
+  return [...order, ...GRID_COLUMNS.filter(key => !order.includes(key))];
+}
 
 export interface ElementCustomStyle {
   bgColor?: string;

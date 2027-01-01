@@ -53,7 +53,9 @@ export function useDesktopNotifications({
   const dndActive = isDndActive(cfg);
 
   useEffect(() => {
-    notifiedTaskIdsRef.current.clear();
+    for (const key of notifiedTaskIdsRef.current) {
+      if (!key.startsWith(formatDateToISO(new Date()) + ':')) notifiedTaskIdsRef.current.delete(key);
+    }
     setDismissedCurfewToday(false);
     setShowCurfewBanner(false);
     setReminders(prev => prev.length ? [] : prev);

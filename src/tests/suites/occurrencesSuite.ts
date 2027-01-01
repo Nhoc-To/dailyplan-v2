@@ -1,5 +1,5 @@
 import { calculateAcademicWeek, formatWeekLabel, getWeekInfoByOffset } from '../../utils/dateUtils.js';
-import { resolveSemesterDates } from '../../utils/periodRangeResolver.js';
+import { periodAtDate, resolveSemesterDates } from '../../utils/periodRangeResolver.js';
 import { exportRows } from '../../utils/exportRows.js';
 import { DEFAULT_SCHEDULES } from '../../utils/defaults.js';
 import { changeOverride, makeChange, emptyRows } from '../../services/planChanges.js';
@@ -13,6 +13,37 @@ export async function runOccurrencesSuite() {
   const base = DEFAULT_SCHEDULES[0];
   const subject = { ...base.subjects[0], classType: 'online' as const, onlineUrl: 'https://example.org' };
   const single = { ...base, subjects: [subject] };
+  await test('Calendar periods and ISO terms use the year of their own reference date', () => {
+    const today = '2027-01-01';
+    assert.deepEqual(periodAtDate('week', today), { periodType: 'week', weekNumber: 53, year: 2026 });
+    assert.deepEqual(periodAtDate('month', today), { periodType: 'month', month: 1, year: 2027 });
+    assert.deepEqual(periodAtDate('quarter', today), { periodType: 'quarter', quarter: 1, year: 2027 });
+    assert.deepEqual(periodAtDate('year', '2024-12-31'), { periodType: 'year', year: 2024 });
+    for (const academicYear of ['2026-2027', '2027-2028']) {
+      const s = { ...single, academicYear, startWeek: 1, endWeek: 53 };
+      assert.deepEqual(resolveSemesterDates(s, 2027), { startISO: '2027-01-04', endISO: '2028-01-02' });
+      assert.equal(collectTasksForPeriod({ periodType: 'semester', year: 2027 }, [], [s]).length, 52);
+      assert.equal(collectTasksForPeriod({ periodType: 'semester', year: 2027 }, [], [{ ...s, startWeek: 53 }]).length, 0);
+      assert.equal(resolveSemesterDates(s, 2027, '2027-01-04').endISO, '2028-01-09');
+    }
+  });
+  await test('Attendance includes personal absences, excludes school cancellations and warns at exactly 20%', () => {
+    let s = { ...single, startDate: '2027-01-04', endWeek: 11 };
+    const stats = () => buildPeriodAnalyticsReport({ periodType: 'semester', year: 2027 }, [], [], [], [s])
+      .semesterSummary!.subjectStats[0];
+    for (const w of [1, 2, 3]) {
+      s = { ...s, weekScheduleOverrides: { ...s.weekScheduleOverrides, [w]: [{ subjectId: subject.id,
+        weekNumber: w, year: 2027, status: w === 3 ? 'suspended_by_school' : 'absent_personal' }] } };
+      if (w === 2) {
+        assert.equal(stats().totalSessions, 11);
+        assert.equal(stats().absenceRate, 18);
+        assert.equal(stats().isWarning, false);
+      }
+    }
+    assert.equal(stats().totalSessions, 10);
+    assert.equal(stats().absenceRate, 20);
+    assert.equal(stats().isWarning, true);
+  });
   await test('Semester stays on Monday-to-Sunday weeks without repeating after week 52', () => {
     const day = '2027-01-03';
     const week = (offset: number) => getWeekInfoByOffset(new Date(day), offset, day, 'HK2', 'both', 2);

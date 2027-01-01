@@ -1,4 +1,6 @@
-import { makeupKey } from '../../services/scheduleSync';
+import { resolveSemesterDates } from '../../utils/periodRangeResolver';
+import { changeOverride } from '../../services/planChanges';
+import { attendanceForSubject, makeupKey, occurrencesInRange } from '../../services/scheduleSync';
 import React, { useEffect, useRef, useState } from 'react';
 import { GridTask, Schedule, WeekScheduleOverride, DayType } from '../../types/domain';
 import { DAY_NAMES } from '../../utils/productivityTypes';
@@ -25,6 +27,7 @@ interface ScheduleOverrideModalProps {
   onClose: () => void;
   task: GridTask | null;
   schedule?: Schedule | null;
+  sharedStart?: string;
   onSaveOverride: (scheduleId: string, override: WeekScheduleOverride | null) => Promise<boolean>;
 }
 
@@ -34,7 +37,7 @@ export const ScheduleOverrideModal: React.FC<ScheduleOverrideModalProps> = props
   return <OverrideForm key={task.id} {...props} task={task} schedule={schedule} />;
 };
 
-function OverrideForm({ task, schedule, onSaveOverride, onClose }: ScheduleOverrideModalProps & { task: GridTask; schedule: Schedule }) {
+function OverrideForm({ task, schedule, sharedStart, onSaveOverride, onClose }: ScheduleOverrideModalProps & { task: GridTask; schedule: Schedule }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = dialog.current!;
@@ -71,8 +74,15 @@ function OverrideForm({ task, schedule, onSaveOverride, onClose }: ScheduleOverr
     makeup && !task.isMakeUpClass && !task.isSuspendedInstance && task.dayType === day && task.startTime === start && task.endTime === end
       ? 'Chọn ngày hoặc giờ học bù khác buổi gốc.' :
     choice === 'room_changed' && !room.trim() ? 'Nhập phòng học mới.' : '';
-  const absences = (subject?.absentCount ?? 0) + (existing?.status === 'absent_personal' ? 0 : 1);
-  const total = subject?.totalSessions || 15;
+  const attendance = React.useMemo(() => {
+    if (choice !== 'absent_personal' || !subject) return null;
+    const { weekNumber, year } = task;
+    const trial = changeOverride(schedule, subject.id, weekNumber, year,
+      { status: 'absent_personal', subjectId: subject.id, weekNumber, year });
+    const { startISO, endISO } = resolveSemesterDates(trial, year, sharedStart);
+    const lessons = occurrencesInRange([{ ...trial, isActive: true, subjects: [subject] }], [], startISO, endISO, sharedStart);
+    return attendanceForSubject(trial, subject, lessons);
+  }, [choice, schedule, subject, task, sharedStart]);
   const date = getDateStrForTask(task)?.split('-').reverse().join('/');
   const removing = task.isMakeUpClass && choice === 'normal';
 
@@ -146,8 +156,8 @@ function OverrideForm({ task, schedule, onSaveOverride, onClose }: ScheduleOverr
             <input value={room} onChange={e => setRoom(e.target.value)} required={choice === 'room_changed'}
               placeholder={choice === 'switch_to_practice' && subject?.practiceRoom || subject?.room || 'Ví dụ B2-301'} />
           </label>}
-          {choice === 'absent_personal' && <p role="status">Sau khi lưu, bạn sẽ nghỉ {absences}/{total} buổi ({Math.round(absences / total * 100)}%).
-            {absences / total >= 0.2 && <strong> Đã đạt ngưỡng cảnh báo 20%.</strong>}</p>}
+          {attendance && <p role="status">Sau khi lưu, bạn sẽ nghỉ {attendance.absentCount}/{attendance.total} buổi ({attendance.absenceRate}%).
+            {attendance.isWarning && <strong> Đã đạt ngưỡng cảnh báo 20%.</strong>}</p>}
           {makeup && !task.isMakeUpClass && <small>Buổi bù được thêm riêng. Buổi gốc vẫn giữ nguyên.</small>}
           {removing && <p role="status">Chỉ xóa buổi bù này, giữ nguyên buổi gốc.</p>}
           {(error || failed) && <p role="alert">{error || 'Chưa lưu được. Kiểm tra lại thông tin và thử lại.'}</p>}

@@ -91,6 +91,30 @@
   transform: translateY(-1px);
 }
 
+.missing-area, .missing-area label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.missing-area {
+  padding: 12px;
+  justify-content: space-between;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.missing-area select {
+  padding: 6px;
+  max-width: 220px;
+  color: inherit;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
 .area-cards-grid-container {
   flex: 1;
   min-height: 0;

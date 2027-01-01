@@ -48,7 +48,10 @@ export const GridRowCatCell: React.FC<CommonCellProps & {
           title={`Thời khóa biểu · ${task.classType === 'theory' ? 'Lý thuyết' : task.classType === 'practice' ? 'Thực hành' : lessonLabels[task.classType ?? 'theory']}`}
           onKeyDown={e => { if (NAV_KEYS.has(e.key)) { onNavigateKey(e, slotIndex, 'cat'); } }}
         >
-          {lessonLabels[task.classType ?? 'theory']}
+          {task.classType === 'online' ? <>
+            <span className="lesson-online-full">Online</span>
+            <abbr className="lesson-online-short" title="Trực tuyến" aria-label="Trực tuyến">TT</abbr>
+          </> : lessonLabels[task.classType ?? 'theory']}
         </span>
       ) : (
         <select

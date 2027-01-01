@@ -1,6 +1,6 @@
 import React, { useState,useEffect,useRef,memo } from 'react';
 import { GridTask, Category, Area, DayType, ActiveCellCoordinate, ColumnKeyType } from '../../types/domain';
-import { timeToMinutes, addMinutesToTime, subtractMinutesFromTime } from '../../utils/ganttLayout';
+import { timeToMinutes, editTaskTime, effectiveEndMinutes } from '../../utils/ganttLayout';
 import { ScheduleConflict } from '../../utils/scheduleUtils';
 import { GridRowCheckCell } from './GridRowCheckCell';
 import { GridRowTitleCell } from './GridRowTitleCell';
@@ -171,70 +171,11 @@ export const GridSheetRow: React.FC<GridSheetRowProps> = memo(({
     );
   };
 
-  const handleStartTimeChange = (newStart: string) => {
+  const changeTime = (field: 'startTime' | 'endTime', value: string) => {
     if (!task) return;
-    const startVal = newStart === '--:--' ? '' : newStart;
-    let endVal = task.endTime;
-
-    if (startVal) {
-      const startMins = timeToMinutes(startVal);
-      const endMins = timeToMinutes(endVal);
-      if (endMins < 0 || endMins <= startMins) {
-        endVal = addMinutesToTime(startVal, 60);
-      }
-    }
-
-    onSaveTask({
-      ...task,
-      startTime: startVal,
-      endTime: endVal,
-      rowIndex: slotIndex,
-    });
-    onCellFocus?.(
-      {
-        dayType,
-        slotIndex,
-        taskId: task.id,
-        field: 'startTime',
-        startTime: startVal,
-        endTime: endVal,
-        categoryId: task.categoryId,
-      },
-      task.title
-    );
-  };
-
-  const handleEndTimeChange = (newEnd: string) => {
-    if (!task) return;
-    const endVal = newEnd === '--:--' ? '' : newEnd;
-    let startVal = task.startTime;
-
-    if (endVal) {
-      const endMins = timeToMinutes(endVal);
-      const startMins = timeToMinutes(startVal);
-      if (startMins < 0 || startMins >= endMins) {
-        startVal = subtractMinutesFromTime(endVal, 60);
-      }
-    }
-
-    onSaveTask({
-      ...task,
-      startTime: startVal,
-      endTime: endVal,
-      rowIndex: slotIndex,
-    });
-    onCellFocus?.(
-      {
-        dayType,
-        slotIndex,
-        taskId: task.id,
-        field: 'endTime',
-        startTime: startVal,
-        endTime: endVal,
-        categoryId: task.categoryId,
-      },
-      task.title
-    );
+    const times = editTaskTime(task, field, value);
+    onSaveTask({ ...task, ...times, rowIndex: slotIndex });
+    onCellFocus?.({ dayType, slotIndex, taskId: task.id, field, ...times, categoryId: task.categoryId }, task.title);
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
@@ -308,7 +249,7 @@ export const GridSheetRow: React.FC<GridSheetRowProps> = memo(({
       }
       const sMins = timeToMinutes(task.startTime);
       const eMins = timeToMinutes(task.endTime);
-      const dur = sMins >= 0 && eMins > sMins ? eMins - sMins : 60;
+      const dur = sMins >= 0 ? effectiveEndMinutes(sMins, eMins) - sMins : 60;
       window.__dailyPlanDragTask = {
         id: task.id,
         durationMins: dur,
@@ -424,10 +365,10 @@ export const GridSheetRow: React.FC<GridSheetRowProps> = memo(({
           return <GridRowCatCell key="cat" {...common} currentCat={currentCat} categories={categories} areas={areas} onCategoryChange={handleCategoryChange} />;
         }
         if (colKey === 'time' && !isUrgent) {
-          return <GridRowTimeCell key="time" {...common} kind="time" onTimeChange={handleStartTimeChange} />;
+          return <GridRowTimeCell key="time" {...common} kind="time" onTimeChange={v => changeTime('startTime', v)} />;
         }
         if (colKey === 'timeEnd' && !isUrgent) {
-          return <GridRowTimeCell key="timeEnd" {...common} kind="timeEnd" onTimeChange={handleEndTimeChange} />;
+          return <GridRowTimeCell key="timeEnd" {...common} kind="timeEnd" onTimeChange={v => changeTime('endTime', v)} />;
         }
         return null;
       })}

@@ -105,7 +105,7 @@ export const SubjectWeekSettingsSection: React.FC<SubjectWeekSettingsSectionProp
       )}
     </div>
 
-    {classType === 'blearning' && (
+    {(classType === 'blearning' || !!onlineWeeksStr) && (
       <div className="inline-form-field" style={{ background: 'rgba(168, 85, 247, 0.08)', padding: '5px 8px', borderRadius: '4px', border: '1px solid rgba(168, 85, 247, 0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '3px' }}>
           <span style={{ fontSize: '0.75rem', color: '#c084fc', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 3 }}>

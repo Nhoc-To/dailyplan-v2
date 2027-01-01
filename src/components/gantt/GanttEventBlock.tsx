@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckSquare, Clock, FileText, Globe, Layers, MapPin, Repeat, Square, User } from 'lucide-react';
 import { ActiveCellCoordinate, Category, DayType, GridTask, ScheduleSubject } from '../../types/domain';
-import { PositionedEvent, timeToMinutes } from '../../utils/ganttLayout';
+import { PositionedEvent } from '../../utils/ganttLayout';
 import { openExternalUrl } from '../../utils/urlUtils';
 
 interface GanttEventBlockProps {
@@ -79,9 +79,8 @@ export const GanttEventBlock: React.FC<GanttEventBlockProps> = ({
         e.dataTransfer.setData('text/gantt-task-id', ev.task.id);
         e.dataTransfer.setData('application/json', JSON.stringify({ taskId: ev.task.id, fromDay: ev.task.dayType }));
         e.dataTransfer.setData('text/plain', ev.task.id);
-        const sMins = timeToMinutes(ev.task.startTime);
-        const eMins = timeToMinutes(ev.task.endTime);
-        const dur = sMins >= 0 && eMins > sMins ? eMins - sMins : 60;
+        const sMins = ev.startMins;
+        const dur = ev.endMins - sMins;
         const isCluster = Boolean(selectedTaskIds && selectedTaskIds.has(ev.task.id) && selectedTaskIds.size > 1);
         const cluster = isCluster ? tasks.filter(t => selectedTaskIds?.has(t.id) && !t.isFromSchedule) : [];
         window.__dailyPlanDragTask = {

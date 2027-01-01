@@ -27,6 +27,9 @@ export function BackupControls() {
             <span className="autosave-title">{backup?.error ? 'Chưa sao lưu được' :
               backup?.lastSuccess ? 'Đã xác minh bản sao' : 'Đang kiểm tra bản sao…'}</span>
             {backup?.lastSuccess && <span className="autosave-desc">Lần gần nhất · {new Date(backup.lastSuccess).toLocaleString('vi-VN')}</span>}
+            {backup?.recoveredAreas?.length && !backup.error ? <span className="autosave-desc">
+              Bản sao giữ mã lĩnh vực bị thiếu cho {backup.recoveredAreas.join(', ')}. Vào Mục tiêu năm để liên kết lại. Khi khôi phục bản sao, hãy kiểm tra mục “Cần rà soát”.
+            </span> : null}
             {backup?.error && <span role="alert">{backup.error}</span>}
           </div>
         </div>

@@ -149,6 +149,47 @@ export async function runDatabaseSuite() {
     assert.deepEqual(new AppDatabase(dir).getFullBackup(), restored);
   }));
 
+  await test('Missing custom areas keep their IDs in verified copies only', () => fixture((dir, file) => {
+    const old = { ...plan, categories: plan.categories.map((c, i) => i === 2 ? { ...c, areaId: 'lost' } : c) };
+    const raw = JSON.stringify(old);
+    fs.writeFileSync(file, raw);
+    const db = new AppDatabase(dir);
+    const backups = new DailyBackups(db, dir);
+    const status = backups.run();
+    assert.ok(status.lastSuccess);
+    assert.deepEqual(backups.run().recoveredAreas, [old.categories[2].name]);
+    assert.equal(fs.readFileSync(file, 'utf8'), raw);
+    const copy = backupPayload(db);
+    assert.deepEqual(copy.categories, old.categories);
+    assert.match(copy.areas.find(a => a.id === 'lost')!.name, /Cần rà soát/);
+    const change = makeChange(old, { actionType: 'update', title: 'Liên kết', put: { categories: [plan.categories[2]] } });
+    db.commitChange(change);
+    const recovery = path.join(dir, 'recovery');
+    const fileName = fs.readdirSync(recovery).find(f => f.startsWith('before-relink-'))!;
+    assert.equal(fs.readFileSync(path.join(recovery, fileName), 'utf8'), raw);
+    assert.equal(db.getCategories()[2].areaId, plan.categories[2].areaId);
+    assert.equal(db.getAllTasks()[0].areaId, plan.categories[2].areaId);
+    db.importFullBackup(copy);
+    assert.deepEqual(new AppDatabase(dir).getFullBackup(), readPlan(copy));
+  }));
+
+  await test('Imported column order is complete, unique and stable', () => {
+    for (const columnOrder of [[], ['unknown'], ['check','title','cat','time','title']]) {
+      const restored = readPlan({ ...plan, appearanceSettings: { columnOrder } });
+      assert.deepEqual(restored.appearanceSettings?.columnOrder, ['check','title','cat','time','timeEnd']);
+    }
+    const columnOrder = ['time','cat','check','title','timeEnd'];
+    assert.deepEqual(readPlan({ ...plan, appearanceSettings: { columnOrder } }).appearanceSettings?.columnOrder, columnOrder);
+  });
+
+  await test('Import rejects two lessons with identical generated task keys', () => {
+    const s = plan.schedules[0];
+    const schedules = [['a-b','c'],['a','b-c']].map(([id, sub]) => ({
+      ...s, id, subjects: [{ ...s.subjects[0], id: sub, scheduleId: id }],
+    }));
+    assert.throws(() => readPlan({ ...plan, schedules }), /trùng mã buổi học/);
+  });
+
   await test('An old task can be checked off without introducing or changing missing links', () => {
     const old = { ...task, areaId: 'area-career' };
     const legacy = { ...plan, categories: [], areas: [], tasks: [old] };

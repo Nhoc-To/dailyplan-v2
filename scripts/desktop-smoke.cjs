@@ -27,6 +27,8 @@ async function run() {
   require('tsx/cjs');
   const { DEFAULT_AREAS, DEFAULT_CATEGORIES, DEFAULT_SCHEDULES } = require('../src/utils/defaults.ts');
   const schedules = DEFAULT_SCHEDULES.map(s => ({ ...s, endWeek: 53 }));
+  const subjectFields = { practiceTeacher: 'GV thực hành', absentCount: 2, totalSessions: 11 };
+  schedules[0].subjects = schedules[0].subjects.map((s, i) => i === 0 ? { ...s, ...subjectFields } : s);
   fs.writeFileSync(db, JSON.stringify({
     areas: DEFAULT_AREAS, categories: DEFAULT_CATEGORIES, schedules, tasks: [],
     appearanceSettings: { notificationSettings: { enabled: false, minimizeToTray: false } },
@@ -44,14 +46,20 @@ async function run() {
       if (details.level === 'error' && !details.message.includes('ERR_BLOCKED_BY_CLIENT')) errors.push(details.message);
     });
   });
-  const unpacked = process.platform === 'linux' ? 'linux-unpacked' : 'dailyplan-hoc-ky/win-unpacked';
+  const unpacked = process.platform === 'linux' ? 'linux-unpacked' : 'win-unpacked';
   const packageDir = process.argv.includes('--packaged') ?
-    path.resolve(__dirname, '../release', unpacked, 'resources/app.asar') : path.resolve(__dirname, '..');
+    path.resolve(process.env.DAILYPLAN_PACKAGE_DIR || path.resolve(__dirname, '../release', unpacked), 'resources/app.asar') : path.resolve(__dirname, '..');
   const main = path.join(packageDir, 'dist-electron', 'main.js');
   assert.ok(fs.existsSync(main));
   if (process.argv.includes('--packaged')) {
     assert.deepEqual(fs.readdirSync(path.dirname(main)).sort(), ['main.js', 'overlayPreload.cjs', 'preload.cjs']);
-    console.log('Testing packaged app.asar');
+    const version = require(path.resolve(__dirname, '../package.json')).version;
+    assert.equal(JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf8')).version, version);
+    for (const file of ['dist-electron/main.js', 'dist-electron/overlayPreload.cjs', 'dist-electron/preload.cjs', 'dist/index.html']) {
+      assert.ok(fs.readFileSync(path.join(packageDir, file)).equals(fs.readFileSync(path.resolve(__dirname, '..', file))),
+        'Package differs from the current build: ' + file);
+    }
+    console.log('Testing packaged app.asar', packageDir, version);
   }
   const started = performance.now();
   let fileWrites = 0;
@@ -431,6 +439,35 @@ async function run() {
     await until('Enter on cancel', () => js('!document.querySelector("[role=alertdialog]")'));
     assert.equal(read().schedules.length, schedules.length);
     console.log('Enter on Cancel preserved the timetable.');
+    await click('.btn-schedule-edit-full');
+    for (const [index, type] of ['blearning', 'theory', 'theory'].entries()) {
+      await open('.btn-subject-edit');
+      await click('.btn-subject-edit');
+      await open('.subject-dialog[open]');
+      const name = index === 2 ? schedules[0].subjects[0].name : 'Lần sửa ' + index;
+      await enter('.inline-input-name', name, 'End');
+      await click('.subject-dialog .pill-' + type);
+      if (!index) {
+        const online = '[aria-label="Các tuần trực tuyến"]';
+        await enter(online, '2abc, 3.5', 'End');
+        assert.ok(await js('document.querySelector(".btn-inline-save").disabled'));
+        await enter(online, '2, 4', 'End');
+      }
+      await click('.btn-inline-save');
+      await until('subject draft', () => js('document.body.innerText.includes("TKB chưa lưu")'));
+      assert.ok(!await js('document.querySelector(".btn-modal-save").disabled'));
+      if (index === 1) await shortcut('s');
+      else await click('.btn-modal-save');
+      await until('repeated save ' + index, () => read().schedules[0].subjects[0].name === name);
+      await until('clean after edit', () => js('!document.body.innerText.includes("TKB chưa lưu")'));
+      const saved = read().schedules[0].subjects[0];
+      for (const [key, value] of Object.entries(subjectFields)) assert.equal(saved[key], value);
+      assert.equal(saved.classType, type);
+      assert.deepEqual(saved.onlineWeeks, index ? undefined : [2, 4]);
+    }
+    await click('.btn-minimize-schedule');
+    await open('.btn-create-schedule');
+    console.log('Three subject saves, preserved metadata, invalid weeks and B-Learning conversion passed.');
     await click('.btn-create-schedule');
     await open('.schedule-create-form');
     await enter('.schedule-create-form .week-start-field input', '2026-10-07', 'End');

@@ -145,9 +145,13 @@ body.theme-dark .btn-cell-expand.active {
 }
 
 .cell-cat-badge-fixed { padding: 1px 4px; }
+.lesson-online-short { display: none; }
 
 /* Compact cells depend on day width, leaving saved column preferences intact. */
 @container sheet (width < 370px) {
+  .lesson-online-full { display: none; }
+  .lesson-online-short { display: inline; }
+
   .grid-sheet-table .cell-part-cat {
     width: 29px;
     min-width: 0;

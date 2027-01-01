@@ -109,8 +109,8 @@ export function computeSemesterWorkloadStats(
     }
   }
 
-  const classTasks = tasks.filter(t => t.isFromSchedule && t.title && t.title.trim().length > 0 && !t.isSuspendedInstance);
-  const completedClassTasks = classTasks.filter(t => t.isCompleted).length;
+  const classTasks = tasks.filter(t => t.isFromSchedule && t.title && t.title.trim().length > 0 && (!t.isSuspendedInstance || t.absence === 'personal'));
+  const completedClassTasks = classTasks.filter(t => !t.isSuspendedInstance && t.isCompleted).length;
   const totalClassTasks = classTasks.length;
   const completionRate = totalClassTasks > 0 ? Math.round((completedClassTasks / totalClassTasks) * 100) : 0;
 

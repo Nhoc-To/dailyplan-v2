@@ -268,6 +268,22 @@ export const YearlyPlanView: React.FC<YearlyPlanViewProps> = ({
           {/* Area Cards Grid */}
           <div ref={list} className="area-cards-grid-container" role="region" aria-label="Lĩnh vực và mục tiêu"
             onScroll={e => { yearView.scrollTop = e.currentTarget.scrollTop; }}>
+            {filteredCategories.filter(c => !areas.some(a => a.id === c.areaId)).map(c => (
+              <form key={c.id} className="missing-area" onSubmit={e => {
+                e.preventDefault();
+                const areaId = new FormData(e.currentTarget).get('area');
+                if (typeof areaId === 'string' && areas.some(a => a.id === areaId)) onSaveCategory({ ...c, areaId });
+              }}>
+                <label>
+                  <strong>{c.name}</strong> · Thiếu lĩnh vực
+                  <select required name="area" defaultValue="" aria-label={'Chọn lĩnh vực cho ' + c.name}>
+                    <option value="" disabled>{areas.length ? 'Chọn lĩnh vực' : 'Hãy thêm lĩnh vực trước'}</option>
+                    {areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  </select>
+                </label>
+                <button type="submit" className="btn-add-area-main" disabled={!areas.length}>Liên kết</button>
+              </form>
+            ))}
             {visibleAreas.map(area => {
               const areaCats = filteredCategories.filter(c => c.areaId === area.id);
               return (

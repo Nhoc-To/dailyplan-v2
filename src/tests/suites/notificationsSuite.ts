@@ -2,6 +2,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getISOWeek, formatDateToISO } from '../../utils/dateUtils.js';
+import { reminderTasks } from '../../services/scheduleSync';
+import { DEFAULT_SCHEDULES } from '../../utils/defaults';
 import { GridTask } from '../../types/domain.js';
 import {
   evaluateUpcomingAlerts,
@@ -44,6 +46,26 @@ export async function runNotificationsSuite(): Promise<void> {
     assert.ok(!canRepeatAlert(alert, [task], new Date(2026, 11, 30), cfg));
   });
 
+  await test('Sunday reminders use Monday’s ISO year, survive midnight once and reject stale snoozes', () => {
+    const now = new Date(2027, 0, 3, 23, 55);
+    const monday = new Date(2027, 0, 4, 0, 0);
+    const s = DEFAULT_SCHEDULES[0];
+    const lesson = { ...s.subjects[0], classType: 'online' as const, onlineUrl: 'https://example.org/old',
+      startTime: '00:10', endTime: '01:10' };
+    const tasks = reminderTasks([{ ...s, subjects: [lesson] }], [], now);
+    const cfg = normalizeNotificationSettings({ enabled: true, scheduleLeadMinutes: 30, quietHoursEnabled: false });
+    const [alert] = evaluateUpcomingAlerts(tasks, now, new Set(), cfg).upcoming;
+    assert.ok(alert.id.startsWith('2027-01-04:start:'));
+    assert.equal(evaluateUpcomingAlerts(tasks, monday, new Set([alert.id]), cfg).upcoming.length, 0);
+    assert.ok(canRepeatAlert(alert, tasks, now, cfg));
+    assert.ok(canRepeatAlert(alert, tasks, monday, cfg));
+    for (const patch of [{ title: 'Changed' }, { subjectOnlineUrl: 'https://example.org/new' },
+        { subjectOnlineUrl: undefined, subjectRoom: 'A' }, { isSuspendedInstance: true }]) {
+      assert.ok(!canRepeatAlert(alert, [{ ...tasks[0], ...patch }], monday, cfg));
+    }
+    assert.equal(evaluateUpcomingAlerts(tasks, now, new Set(), { ...cfg,
+      quietHoursEnabled: true, quietHoursStart: '23:00', quietHoursEnd: '07:00' }).upcoming.length, 0);
+  });
   await test('Date filter never carries last week or year into late-task actions', () => {
     const sunday = new Date(2027, 0, 3);
     const task: GridTask = { id: 'late', dayType: 'sun', weekNumber: 53, year: 2026, rowIndex: 0,

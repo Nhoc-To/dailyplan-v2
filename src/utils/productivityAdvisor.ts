@@ -16,6 +16,7 @@ import { getDateStrForTask } from './dateUtils';
 import type { DomainBreakdown, DayWorkload, TimeConflict, ProductivityReport } from './productivityTypes';
 export type { DomainBreakdown, DayWorkload, TimeConflict, ProductivityReport } from './productivityTypes';
 
+import { effectiveEndMinutes } from './ganttLayout';
 import { DAY_NAMES, parseTimeToMinutes } from './productivityTypes';
 
 function findTimeConflicts(tasks: GridTask[]): TimeConflict[] {
@@ -29,16 +30,16 @@ function findTimeConflicts(tasks: GridTask[]): TimeConflict[] {
   };
   for (const t of tasks) {
     const start = parseTimeToMinutes(t.startTime);
-    const end = parseTimeToMinutes(t.endTime);
+    const end = effectiveEndMinutes(start, parseTimeToMinutes(t.endTime));
     if (start < 0 || start >= 1440 || end < 0 || start === end) continue;
     const date = getDateStrForTask(t);
     if (!date) continue;
-    if (end > start) add(date, t, start, end);
+    if (end <= 1440) add(date, t, start, end);
     else {
       add(date, t, start, 1440);
       const next = new Date(date + 'T00:00:00Z');
       next.setUTCDate(next.getUTCDate() + 1);
-      add(next.toISOString().slice(0, 10), t, 0, end);
+      add(next.toISOString().slice(0, 10), t, 0, end - 1440);
     }
   }
   const conflicts: TimeConflict[] = [];
@@ -100,10 +101,10 @@ export function analyzeWeeklyProductivity(
 
   validTasks.forEach(t => {
     const sMin = parseTimeToMinutes(t.startTime);
-    const eMin = parseTimeToMinutes(t.endTime);
+    const eMin = effectiveEndMinutes(sMin, parseTimeToMinutes(t.endTime));
     if (sMin >= 0 && eMin >= 0 && eMin !== sMin && getDateStrForTask(t)) {
       scheduledCount++;
-      const durMins = (eMin < sMin ? 1440 : 0) + eMin - sMin;
+      const durMins = eMin - sMin;
       totalScheduledMinutes += durMins;
 
       // Deep Work vs Shallow Work (Cal Newport: block >= 45m continuous focus)
@@ -185,8 +186,7 @@ export function analyzeWeeklyProductivity(
     let dayMins = 0;
     dayTasks.forEach(t => {
       const s = parseTimeToMinutes(t.startTime);
-      const e = parseTimeToMinutes(t.endTime);
-      if (s >= 0 && e >= 0 && e !== s) dayMins += (e < s ? 1440 : 0) + e - s;
+      if (s >= 0) dayMins += effectiveEndMinutes(s, parseTimeToMinutes(t.endTime)) - s;
     });
 
     const rate = dayTasks.length > 0 ? Math.round((dayCompleted / dayTasks.length) * 100) : 0;
