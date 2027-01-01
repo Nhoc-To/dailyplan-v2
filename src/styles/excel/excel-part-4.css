@@ -52,6 +52,7 @@ body.theme-dark .btn-history-undo:hover {
 
 .formula-bar-container {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -114,12 +115,26 @@ body.theme-dark .formula-cat-select {
   color: #f8fafc;
 }
 
-.formula-time-group {
+.formula-title-group {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: center;
-  gap: 3px;
-  font-size: 0.70rem;
-  color: var(--text-muted);
+  gap: 6px;
+}
+
+.formula-cat-fixed {
+  color: var(--text-main);
+  background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.formula-time-select:disabled {
+  opacity: .8;
+  cursor: not-allowed;
 }
 
 .formula-time-input,
@@ -146,6 +161,7 @@ body.theme-dark .formula-time-select {
 
 .formula-input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   outline: none;
@@ -174,6 +190,11 @@ body.theme-dark .formula-time-select {
 
 body.theme-dark .formula-input {
   color: #f8fafc;
+}
+
+.formula-bar-container :is(input, select, button):focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
 }
 
 /* Border Dropdown Popover */

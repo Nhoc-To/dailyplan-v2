@@ -296,7 +296,24 @@ body.theme-dark .inline-type-pill.active.pill-blearning {
 .week-start-field { display: grid; gap: 5px; font-size: .75rem; line-height: 1.45; }
 .week-start-field label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; }
 .week-start-field input.field-date-input { width: auto; flex: 1; }
-.week-start-field strong { font-variant-numeric: tabular-nums; }
+.week-anchor-dialog label { gap: 4px; }
+.week-anchor-dialog small, .week-current { color: var(--text-secondary); font-size: .76rem; }
+.week-current strong { color: var(--text-main); }
+.week-destination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px;
+  background: var(--bg-subtle);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.week-destination input { width: 76px; }
+.week-destination output { display: grid; gap: 3px; flex: 1; min-width: 175px; }
+.week-anchor-dialog .schedule-create-footer { flex-wrap: wrap; }
+.week-anchor-dialog select { text-overflow: ellipsis; }
+.theme-dark .week-anchor-dialog { color-scheme: dark; }
 .schedule-create-dialog[open] {
   margin: auto;
   padding: 0;

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, Suspense, lazy } from
 import { DayType, ColumnKeyType, NavigationTabType, GridTask } from './types/domain';
 import { TaskService, computeActiveTaskDates } from './services/taskService';
 import { ReportPeriodSelection } from './utils/periodAnalytics';
-import { getDayColumnsForWeek, semesterWeeks, calculateStats, calculateAcademicWeek, getISOWeek, getWeekDateRange } from './utils/dateUtils';
+import { getDayColumnsForWeek, firstTeachingWeek, teachingWeekDates, semesterWeeks, calculateStats, calculateAcademicWeek, getISOWeek, getWeekDateRange } from './utils/dateUtils';
 import { reorderColumnKeys, getPresetPalette, isSettingsDark, resolveEffectiveThemePalette } from './utils/themeApplier';
 import { ExportRangeDialog } from './components/excel/ExportRangeDialog';
 import { HeaderBar } from './components/layout/HeaderBar';
@@ -61,7 +61,7 @@ export const App: React.FC = () => {
   const history = useActionHistory(addToast);
   const { rows, commit, writes } = history;
   const { areas, categories, schedules } = rows;
-  const [showAnchor, setShowAnchor] = useState(false);
+  const [anchorId, setAnchorId] = useState<string>();
   const fallbackAnchor = appearanceSettings.customWeek1StartDate;
   const selectedSchedule = appearanceSettings.weekScheduleId !== undefined
     ? schedules.find(s => s.id === appearanceSettings.weekScheduleId)
@@ -123,9 +123,9 @@ export const App: React.FC = () => {
   });
 
   const scheduleDraft = useScheduleDraft(schedules, ops.handleSaveScheduleWithHistory, addToast);
-  const openWeekAnchor = () => {
+  const openWeekAnchor = (scheduleId?: string) => {
     if (scheduleDraft.value) return addToast('Hãy lưu bản nháp TKB trước khi đổi mốc học kỳ.', 'info');
-    setShowAnchor(true);
+    setAnchorId(scheduleId ?? selectedSchedule?.id ?? '');
   };
   const exporter = useFileExport({
     weekInfo,
@@ -273,14 +273,14 @@ export const App: React.FC = () => {
           onToggleTheme={handleToggleTheme}
           onOpenPdfModal={() => exporter.setShowPdfModal(true)} onToggleLmsMode={toggleLmsMode}
           isLmsMode={isInspectPicking} isDrawerOpen={isLmsMode} onInspectElement={openLmsMode}
-          onOpenWeekAnchor={openWeekAnchor}
+          onOpenWeekAnchor={() => openWeekAnchor()}
           notificationCount={notif.reminders.length} isDndActive={notif.dndActive} todayTasks={todayNotificationTasks}
           notificationHistory={notif.notificationHistory} notificationSettings={appearanceSettings.notificationSettings}
           onSetDndDuration={notif.setDndForDuration} onCompleteTaskFromBell={completeTaskById}
           onSnoozeFromBell={notif.snoozeReminder} onTestNotification={notif.triggerTestNotification}
           onOpenNotificationCenter={() => setShowNotificationCenter(true)}
         />
-        {activeTab === 'weekly' && <ExcelFormattingStrip
+        {activeTab === 'weekly' && <ExcelFormattingStrip columnOrder={appearanceSettings.columnOrder}
           fontSize={appearanceSettings.taskFontSize} onChangeFontSize={size => updateAppearanceSettings({ taskFontSize: size })}
           borderStyle={appearanceSettings.taskBorderStyle} borderThickness={appearanceSettings.taskBorderWidth}
           onSelectBorder={appearance.setTaskBorder} activeCell={clipboard.activeCell} activeCellText={clipboard.activeCellText}
@@ -319,7 +319,9 @@ export const App: React.FC = () => {
                 return;
               }
               updateAppearanceSettings({ weekScheduleId: schedule.id, weekDisplayMode: 'both' });
-              if (schedule.startDate) handleSelectDate(schedule.startDate);
+              const first = firstTeachingWeek(schedule);
+              const anchor = schedule.startDate || fallbackAnchor;
+              handleSelectDate(first === 1 && anchor ? anchor : teachingWeekDates(first, anchor || weekInfo.year).start);
             }}
             onSaveArea={ops.handleSaveAreaWithHistory} onDeleteArea={ops.handleDeleteAreaWithHistory}
             onSaveCategory={ops.handleSaveCategoryWithHistory} onDeleteCategory={ops.handleDeleteCategoryWithHistory}
@@ -401,17 +403,17 @@ export const App: React.FC = () => {
           onBatchApplyColor={batch.handleBatchApplyColor} onBatchToggleRecurring={batch.handleBatchToggleRecurring}
           onDismissReminder={notif.dismissReminder} onPostponeCurfew={notif.handlePostponeCurfewTasks}
           onSnoozeReminder={notif.snoozeReminder} onCompleteTaskById={completeTaskById}
-          onOpenWeekAnchor={openWeekAnchor}
+          onOpenWeekAnchor={() => openWeekAnchor()}
           onTestNotification={notif.triggerTestNotification} onOpenNotificationCenter={() => setShowNotificationCenter(true)}
           onCloseNotificationCenter={() => setShowNotificationCenter(false)} onClearNotificationHistory={notif.clearNotificationHistory}
           onShowToast={(msg, type = 'info') => addToast(msg, type)} onRemoveToast={removeToast}
         />
       </div>
 
-      {showAnchor && <Suspense fallback={null}>
-        <WeekAnchorModal schedules={schedules} selected={selectedSchedule} settings={appearanceSettings}
+      {anchorId !== undefined && <Suspense fallback={null}>
+        <WeekAnchorModal schedules={schedules} selected={schedules.find(s => s.id === anchorId)} settings={appearanceSettings}
           week={weekInfo} onUpdate={updateAppearanceSettings} onSave={ops.handleSaveScheduleWithHistory}
-          onJump={handleSelectDate} onClose={() => setShowAnchor(false)} />
+          onJump={handleSelectDate} onClose={() => setAnchorId(undefined)} />
       </Suspense>}
       {exporter.showPdfModal && <Suspense fallback={<ViewLoadingFallback />}>
         <PrintSession onClose={() => exporter.setShowPdfModal(false)} addToast={addToast}

@@ -131,9 +131,9 @@ export const SubjectInlineEditor: React.FC<SubjectInlineEditorProps> = ({
 
   const rangeError = !startTime || !endTime || startTime >= endTime
     ? 'Giờ kết thúc phải sau giờ bắt đầu.' :
-    !Number.isInteger(subStartWeek) || !Number.isInteger(subEndWeek) || subStartWeek < 1 ||
-    subStartWeek > subEndWeek || subEndWeek > Math.max(53, scheduleEndWeek)
-      ? 'Kiểm tra khoảng tuần của môn học.' :
+    !Number.isInteger(subStartWeek) || !Number.isInteger(subEndWeek) || subStartWeek < scheduleStartWeek ||
+    subStartWeek > subEndWeek || subEndWeek > scheduleEndWeek
+      ? `Chọn tuần trong phạm vi TKB từ tuần ${scheduleStartWeek} đến tuần ${scheduleEndWeek}.` :
       frequency === 'custom' && !parseCustomWeeksString(customWeeksStr).some(w => w >= subStartWeek && w <= subEndWeek)
         ? 'Nhập ít nhất một tuần trong khoảng tuần của môn.' : '';
   const handleSubmit = (e?: React.FormEvent) => {
@@ -346,25 +346,25 @@ export const SubjectInlineEditor: React.FC<SubjectInlineEditorProps> = ({
           {/* Khoảng tuần của môn học */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-main, #f8fafc)', fontWeight: 600 }}>
-              Khoảng tuần môn:
+              Tuần học (TKB {scheduleStartWeek}–{scheduleEndWeek})
             </span>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
               <input
                 type="number"
-                min={1}
-                max={Math.max(53, scheduleEndWeek)}
-                value={subStartWeek}
-                onChange={e => setSubStartWeek(Number(e.target.value) || 1)}
+                min={scheduleStartWeek}
+                max={scheduleEndWeek}
+                value={subStartWeek || ''}
+                onChange={e => setSubStartWeek(Number(e.target.value))}
                 style={{ width: '52px', padding: '1px 3px', borderRadius: '3px', border: '1px solid var(--border-color, #334155)', background: 'rgba(0,0,0,0.2)', color: 'inherit', fontSize: '0.75rem', textAlign: 'center' }}
                 title="Tuần bắt đầu học môn này"
               />
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #94a3b8)' }}>-</span>
               <input
                 type="number"
-                min={1}
-                max={Math.max(53, scheduleEndWeek)}
-                value={subEndWeek}
-                onChange={e => setSubEndWeek(Number(e.target.value) || 52)}
+                min={scheduleStartWeek}
+                max={scheduleEndWeek}
+                value={subEndWeek || ''}
+                onChange={e => setSubEndWeek(Number(e.target.value))}
                 style={{ width: '52px', padding: '1px 3px', borderRadius: '3px', border: '1px solid var(--border-color, #334155)', background: 'rgba(0,0,0,0.2)', color: 'inherit', fontSize: '0.75rem', textAlign: 'center' }}
                 title="Tuần kết thúc học môn này"
               />

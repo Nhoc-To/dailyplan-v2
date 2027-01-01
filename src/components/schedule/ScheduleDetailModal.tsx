@@ -4,11 +4,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Schedule, ScheduleSubject } from '../../types/domain';
 import { ScheduleMatrixTable } from './ScheduleMatrixTable';
 import { Save, Layers, Minimize2, Plus, Undo2, Redo2, Calendar } from 'lucide-react';
+import { firstTeachingWeek } from '../../utils/dateUtils';
 import { WeekStartField } from './WeekStartField';
 
 interface ScheduleDetailModalProps {
   initialSchedule: Schedule;
   rangeLabel: string;
+  canJump: boolean;
   fallbackHint: string;
   draft: ScheduleDraft;
   showRoomInfo?: boolean;
@@ -22,7 +24,7 @@ interface ScheduleDetailModalProps {
 
 export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
   initialSchedule,
-  rangeLabel, fallbackHint,
+  rangeLabel, fallbackHint, canJump,
   showRoomInfo = true,
   onSave,
   onClose,
@@ -182,7 +184,10 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
               <button
                 type="button"
                 className={`btn-meta-pill ${schedule.applyMode === 'date' ? 'active' : ''}`}
-                onClick={() => setSchedule(prev => ({ ...prev, applyMode: 'date' }))}
+                onClick={() => setSchedule(prev => ({ ...prev, applyMode: 'date',
+                  startWeek: Number.isInteger(prev.startWeek) && prev.startWeek >= 1 && prev.startWeek <= 53 ? prev.startWeek : 1,
+                  endWeek: Number.isInteger(prev.endWeek) && prev.endWeek >= 1 && prev.endWeek <= 53 ? prev.endWeek : 53,
+                }))}
               >
                 Theo Khoảng Ngày
               </button>
@@ -195,9 +200,9 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
                 value={schedule.endDate || ''} onChange={e => setSchedule({ ...schedule, endDate: e.target.value })} /></label>
             ) : (
               <div className="weeks-range-inputs">
-                <label>Từ tuần <input type="number" min="1" max="53" value={schedule.startWeek}
+                <label>Từ tuần <input type="number" min="1" max="53" value={schedule.startWeek || ''}
                   onChange={e => setSchedule({ ...schedule, startWeek: Number(e.target.value) })} /></label>
-                <label>đến tuần <input type="number" min={schedule.startWeek} max="53" value={schedule.endWeek}
+                <label>đến tuần <input type="number" min={schedule.startWeek} max="53" value={schedule.endWeek || ''}
                   onChange={e => setSchedule({ ...schedule, endWeek: Number(e.target.value) })} /></label>
                 {!schedule.startDate && <small>{fallbackHint}</small>}
               </div>
@@ -244,8 +249,8 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
           </div>
 
           <button type="button" className="btn-sync-week-anchor" onClick={() => onSave(true)}
-            disabled={!schedule.startDate || !!rangeError || !schedule.name.trim()}>
-            <Calendar size={13} /> Lưu và hiển thị tuần 1
+            disabled={!canJump || !!rangeError || !schedule.name.trim()}>
+            <Calendar size={13} /> Lưu và hiển thị tuần {firstTeachingWeek(schedule) || '…'}
           </button>
         </div>
 

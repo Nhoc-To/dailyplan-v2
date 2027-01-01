@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Bold,
   Italic,
@@ -14,7 +14,7 @@ import {
   X,
   ArrowUpDown,
 } from 'lucide-react';
-import { BorderPresetType, ActiveCellCoordinate, Category } from '../../types/domain';
+import { BorderPresetType, ActiveCellCoordinate, Category, ColumnKeyType } from '../../types/domain';
 import { BorderPickerDropdown } from '../excel/BorderPickerDropdown';
 import { OfficeColorPaletteDropdown } from '../common/OfficeColorPaletteDropdown';
 import { START_TIME_OPTIONS, END_TIME_OPTIONS } from '../../utils/ganttLayout';
@@ -22,6 +22,7 @@ import { START_TIME_OPTIONS, END_TIME_OPTIONS } from '../../utils/ganttLayout';
 export type LmsInspectRect = { top: number; left: number; width: number; height: number };
 
 interface ExcelFormattingStripProps {
+  columnOrder: ColumnKeyType[];
   fontSize: number;
   onChangeFontSize: (size: number) => void;
   borderStyle: BorderPresetType;
@@ -48,6 +49,7 @@ interface ExcelFormattingStripProps {
 }
 
 export const ExcelFormattingStrip: React.FC<ExcelFormattingStripProps> = ({
+  columnOrder,
   fontSize,
   onChangeFontSize,
   borderStyle,
@@ -307,131 +309,96 @@ export const ExcelFormattingStrip: React.FC<ExcelFormattingStripProps> = ({
           {activeCoordinateLabel}
         </span>
 
-        {/* Category selector on Formula Bar */}
-        {categories && categories.length > 0 && activeCell && (
-          activeCell.isFromSchedule ? (
-            <span
-              className="formula-cat-fixed"
-              title="Phân loại cố định: Thời khoá biểu (TKB) - Chỉ chỉnh sửa tại màn hình Thời khoá biểu"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#06b6d4',
-                backgroundColor: 'rgba(6, 182, 212, 0.16)',
-                border: '1px solid rgba(6, 182, 212, 0.35)',
-                borderRadius: 4,
-                padding: '2px 8px',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                cursor: 'not-allowed',
-                userSelect: 'none',
-              }}
-            >
-              TKB
-            </span>
-          ) : (
-            <select
-              className="formula-cat-select"
-              disabled={!activeCell.taskId}
-              value={activeCell.categoryId ?? ''}
-              onChange={e => onUpdateActiveTaskMeta?.({ categoryId: e.target.value })}
-              title="Đổi phân loại môn / nhãn"
-            >
-              <option value="">Chưa phân nhóm</option>
-              {categories.filter(c => c.id !== 'cat-schedule').map(c => (
-                <option key={c.id} value={c.id} style={{ color: c.color }}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          )
-        )}
-
-        {/* Start / End Time on Formula Bar */}
-        {activeCell && (
-          <div className="formula-time-group" title={activeCell.isFromSchedule ? 'Môn học Thời khoá biểu (Chỉ sửa tại màn hình Thời khoá biểu)' : 'Giờ bắt đầu - Giờ kết thúc'}>
-            <select
-              className="formula-time-select"
-              disabled={!activeCell.taskId || Boolean(activeCell.isFromSchedule)}
-              value={activeCell.startTime || '--:--'}
-              onChange={e => onUpdateActiveTaskMeta?.({ startTime: e.target.value === '--:--' ? '' : e.target.value })}
-              title={activeCell.isFromSchedule ? 'Môn học Thời khoá biểu (Chỉ sửa tại màn hình Thời khoá biểu)' : 'Giờ bắt đầu'}
-              style={activeCell.isFromSchedule ? { opacity: 0.8, cursor: 'not-allowed' } : undefined}
-            >
-              {START_TIME_OPTIONS.map(t => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-            <span style={{ opacity: 0.5 }}>-</span>
-            <select
-              className="formula-time-select"
-              disabled={!activeCell.taskId || Boolean(activeCell.isFromSchedule)}
-              value={activeCell.endTime || '--:--'}
-              onChange={e => onUpdateActiveTaskMeta?.({ endTime: e.target.value === '--:--' ? '' : e.target.value })}
-              title={activeCell.isFromSchedule ? 'Môn học Thời khoá biểu (Chỉ sửa tại màn hình Thời khoá biểu)' : 'Giờ kết thúc'}
-              style={activeCell.isFromSchedule ? { opacity: 0.8, cursor: 'not-allowed' } : undefined}
-            >
-              {END_TIME_OPTIONS.map(t => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        <span className="formula-fx-symbol">fx</span>
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', position: 'relative' }}>
-          <input
-            type="text"
-            className="formula-input"
-            aria-label="Tên việc đang chọn"
-            onBlur={() => {
-              if (localFormulaText.trim() && localFormulaText !== activeCellText) {
-                onChangeActiveCellText?.(localFormulaText);
-              } else setLocalFormulaText(activeCellText);
-            }}
-            readOnly={Boolean(activeCell?.isFromSchedule)}
-            placeholder={
-              activeCell?.isFromSchedule
-                ? 'Môn học cố định từ Thời khóa biểu (Nhấn phím S nếu muốn báo nghỉ tuần này)'
-                : activeCell
-                ? 'Nhập nội dung công việc... (Nhấn Enter để lưu)'
-                : 'Nhấp vào một ô trên bảng để nhập trực tiếp'
-            }
-            title={activeCell?.isFromSchedule ? `${localFormulaText} (Môn học Thời khoá biểu - Chỉ sửa tại màn hình Thời khoá biểu)` : undefined}
-            value={localFormulaText}
-            disabled={!activeCell}
-            onChange={activeCell?.isFromSchedule ? undefined : handleFormulaChange}
-            onKeyDown={e => {
-              if (e.nativeEvent.isComposing) return;
-              if (e.key === 'Escape') {
-                e.preventDefault();
-                setLocalFormulaText(activeCellText);
-              }
-              if (e.key === 'Enter') {
-                (e.target as HTMLInputElement).blur();
-              }
-            }}
-          />
-          {localFormulaText && activeCell && !activeCell.isFromSchedule && (
-            <button
-              type="button"
-              className="btn-formula-clear"
-              onMouseDown={event => event.preventDefault()}
-              onClick={() => {
-                setLocalFormulaText('');
-                document.querySelector<HTMLInputElement>('.formula-input')?.focus();
-              }}
-              title="Xóa nhanh nội dung ô"
-            >
-              <X size={12} />
-            </button>
-          )}
-        </div>
+        {columnOrder.map((key, index) => {
+          if (key === 'title') return (
+            <div key={key} className="formula-title-group">
+              <span className="formula-fx-symbol">fx</span>
+              <input
+                type="text"
+                className="formula-input"
+                aria-label="Tên việc đang chọn"
+                onBlur={() => {
+                  if (localFormulaText.trim() && localFormulaText !== activeCellText) {
+                    onChangeActiveCellText?.(localFormulaText);
+                  } else setLocalFormulaText(activeCellText);
+                }}
+                readOnly={Boolean(activeCell?.isFromSchedule)}
+                placeholder={
+                  activeCell?.isFromSchedule
+                    ? 'Môn học cố định từ Thời khóa biểu (Nhấn phím S nếu muốn báo nghỉ tuần này)'
+                    : activeCell
+                    ? 'Nhập nội dung công việc... (Nhấn Enter để lưu)'
+                    : 'Nhấp vào một ô trên bảng để nhập trực tiếp'
+                }
+                title={activeCell?.isFromSchedule ? `${localFormulaText} (Môn học Thời khoá biểu - Chỉ sửa tại màn hình Thời khoá biểu)` : undefined}
+                value={localFormulaText}
+                disabled={!activeCell}
+                onChange={activeCell?.isFromSchedule ? undefined : handleFormulaChange}
+                onKeyDown={e => {
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setLocalFormulaText(activeCellText);
+                  }
+                  if (e.key === 'Enter') {
+                    (e.target as HTMLInputElement).blur();
+                  }
+                }}
+              />
+              {localFormulaText && activeCell && !activeCell.isFromSchedule && (
+                <button
+                  type="button"
+                  className="btn-formula-clear"
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => {
+                    setLocalFormulaText('');
+                    document.querySelector<HTMLInputElement>('.formula-input')?.focus();
+                  }}
+                  title="Xóa nhanh nội dung ô"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          );
+          if (!activeCell || key === 'check') return null;
+          if (key === 'cat') {
+            if (activeCell.isFromSchedule) return (
+              <span key={key} className="formula-cat-fixed" title="Phân loại cố định của thời khóa biểu">TKB</span>
+            );
+            if (!categories?.length) return null;
+            return (
+              <select key={key} className="formula-cat-select" aria-label="Loại việc"
+                disabled={!activeCell.taskId}
+                value={activeCell.categoryId ?? ''}
+                onChange={e => onUpdateActiveTaskMeta?.({ categoryId: e.target.value })}
+                title="Đổi phân loại môn / nhãn"
+              >
+                <option value="">Chưa phân nhóm</option>
+                {categories.filter(c => c.id !== 'cat-schedule').map(c => (
+                  <option key={c.id} value={c.id} style={{ color: c.color }}>{c.name}</option>
+                ))}
+              </select>
+            );
+          }
+          if (activeCell.dayType === 'urgent') return null;
+          const start = key === 'time';
+          const field = start ? 'startTime' : 'endTime';
+          const label = start ? 'Giờ bắt đầu' : 'Giờ kết thúc';
+          return (
+            <React.Fragment key={key}>
+              {!start && columnOrder[index - 1] === 'time' && <span aria-hidden="true">–</span>}
+              <select className="formula-time-select" aria-label={label}
+                disabled={!activeCell.taskId || activeCell.isFromSchedule}
+                value={activeCell[field] || '--:--'}
+                onChange={e => onUpdateActiveTaskMeta?.({ [field]: e.target.value === '--:--' ? '' : e.target.value })}
+                title={activeCell.isFromSchedule ? 'Chỉnh giờ học trong thời khóa biểu' : label}
+              >
+                {(start ? START_TIME_OPTIONS : END_TIME_OPTIONS).map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </React.Fragment>
+          );
+        })}
       </div>
     </div>
   );

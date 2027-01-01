@@ -1,5 +1,5 @@
 import { WeekStartField } from './WeekStartField';
-import { formatScheduleRange } from '../../utils/dateUtils';
+import { calculateAcademicWeek, formatScheduleRange } from '../../utils/dateUtils';
 import React, { useState, useRef, useEffect } from 'react';
 import { Schedule } from '../../types/domain';
 import { X, CalendarPlus, Layers, Check } from 'lucide-react';
@@ -32,6 +32,7 @@ export const ScheduleCreateModal: React.FC<ScheduleCreateModalProps> = ({
   const [endWeek, setEndWeek] = useState(25);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const rangeLabel = formatScheduleRange({ startDate, endDate, startWeek, endWeek, applyMode });
   const year = startDate ? Number(startDate.slice(0, 4)) : new Date().getFullYear();
   const yearFrom = startDate && Number(startDate.slice(5, 7)) <= 6 &&
     (semester === 'Học kỳ 2' || semester === 'Học kỳ Hè') ? year - 1 : year;
@@ -46,14 +47,14 @@ export const ScheduleCreateModal: React.FC<ScheduleCreateModalProps> = ({
     e.preventDefault();
     if (!name.trim()) return;
 
-    if (!startDate || (applyMode === 'date' ? endDate < startDate : startWeek > endWeek)) return;
+    if (!rangeLabel) return;
     const newSchedule: Schedule = {
       id: `sch-${Date.now()}`,
       name: name.trim(),
       semester: semester.trim(),
       academicYear: academicYear.trim(),
-      startWeek,
-      endWeek,
+      startWeek: applyMode === 'date' ? 1 : startWeek,
+      endWeek: applyMode === 'date' ? Math.min(53, calculateAcademicWeek(endDate, startDate)) : endWeek,
       startDate,
       endDate: applyMode === 'date' ? endDate : '',
       applyMode,
@@ -166,8 +167,8 @@ export const ScheduleCreateModal: React.FC<ScheduleCreateModalProps> = ({
                       min="1"
                       max="53"
                       className="field-number-input"
-                      value={startWeek}
-                      onChange={e => setStartWeek(Number(e.target.value) || 1)}
+                      aria-label="Từ tuần học" required value={startWeek || ''}
+                      onChange={e => setStartWeek(Number(e.target.value))}
                     />
                   </div>
                   <span>–</span>
@@ -178,8 +179,8 @@ export const ScheduleCreateModal: React.FC<ScheduleCreateModalProps> = ({
                       min={startWeek}
                       max="53"
                       className="field-number-input"
-                      value={endWeek}
-                      onChange={e => setEndWeek(Number(e.target.value) || 1)}
+                      aria-label="Tuần kết thúc" required value={endWeek || ''}
+                      onChange={e => setEndWeek(Number(e.target.value))}
                     />
                   </div>
                 </div>
@@ -193,7 +194,7 @@ export const ScheduleCreateModal: React.FC<ScheduleCreateModalProps> = ({
               </div>
             )}
             <output className="schedule-range" aria-label="Thời gian áp dụng">
-              {formatScheduleRange({ startDate, endDate, startWeek, endWeek, applyMode })}
+              {rangeLabel}
             </output>
           </div>
 
@@ -240,7 +241,7 @@ export const ScheduleCreateModal: React.FC<ScheduleCreateModalProps> = ({
 
           <label className="semester-display-choice">
             <input type="checkbox" checked={setAsWeek1Anchor} onChange={e => setSetAsWeek1Anchor(e.target.checked)} />
-            Hiển thị học kỳ này và chuyển lịch đến tuần 1
+            Hiển thị học kỳ này và chuyển lịch đến tuần {applyMode === 'date' ? 1 : startWeek || '…'}
           </label>
 
         </form>
@@ -256,7 +257,7 @@ export const ScheduleCreateModal: React.FC<ScheduleCreateModalProps> = ({
               type="submit"
               form="create-schedule"
               className="btn-create-submit"
-              disabled={!name.trim()}
+              disabled={!name.trim() || !rangeLabel}
             >
               <Check size={15} />
               <span>Tạo và xếp môn</span>

@@ -14,7 +14,7 @@ interface ScheduleDashboardViewProps {
   customWeek1StartDate?: string;
   scheduleDraft: ScheduleDraft;
   showRoomInfo?: boolean;
-  onOpenWeekAnchor: () => void;
+  onOpenWeekAnchor: (scheduleId?: string) => void;
   onShowSemester: (schedule?: Schedule) => void;
   onSaveSchedule: (schedule: Schedule) => Promise<boolean>;
   onDeleteSchedule: (scheduleId: string) => void;
@@ -93,8 +93,8 @@ export const ScheduleDashboardView: React.FC<ScheduleDashboardViewProps> = ({
 
         <button type="button"
           className="dashboard-week-dual-display"
-          onClick={onOpenWeekAnchor}
-          title="Chọn học kỳ và ngày bắt đầu"
+          onClick={() => onOpenWeekAnchor(editingSchedule?.id)}
+          title={editingSchedule ? 'Chọn tuần của ' + editingSchedule.name : 'Chọn tuần và học kỳ'}
         >
           <Calendar size={14} />
           <span>{formatWeekLabel(weekInfo)} · {weekInfo.formattedRange}</span>
@@ -122,6 +122,7 @@ export const ScheduleDashboardView: React.FC<ScheduleDashboardViewProps> = ({
         <div className="schedule-expanded-in-place-wrapper">
           <ScheduleDetailModal key={editingSchedule?.id}
             rangeLabel={rangeLabel(editingSchedule)}
+            canJump={!!editingSchedule.startDate || !!customWeek1StartDate || editingSchedule.startWeek <= getISOWeeksInYear(weekInfo.year)}
             fallbackHint={customWeek1StartDate ? 'Theo mốc học kỳ chung.' :
               `Theo lịch ISO năm ${weekInfo.year} (${getISOWeeksInYear(weekInfo.year)} tuần).`}
             initialSchedule={editingSchedule} draft={scheduleDraft}

@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { formatScheduleRange, getMonthCalendarGrid, shiftCalendarDate, calculateStats, getISOWeek, getISOWeeksInYear, formatDateToISO, getWeekInfoByOffset, getWeekDateRange, getDateStrForTask, getTodayDayType } from '../../utils/dateUtils.js';
+import { firstTeachingWeek, semesterWeeks, teachingWeekDates, formatScheduleRange, getMonthCalendarGrid, shiftCalendarDate, calculateStats, getISOWeek, getISOWeeksInYear, formatDateToISO, getWeekInfoByOffset, getWeekDateRange, getDateStrForTask, getTodayDayType } from '../../utils/dateUtils.js';
 import { normalizeUrl } from '../../utils/urlUtils.js';
 import { calculateSubjectEndTime, parsePeriodCount } from '../../utils/scheduleUtils.js';
 import { TaskService } from '../../services/taskService.js';
@@ -28,6 +28,19 @@ export async function runDateUtilsSuite(): Promise<void> {
       'Tuần 1 · 23/12/2026 – Tuần 3 · 07/01/2027');
     assert.equal(formatScheduleRange({ ...term, endWeek: 1 }), '');
     assert.equal(formatScheduleRange(weeks), '');
+  });
+
+  await test('Week picker respects the first active week, ISO year and partial teaching weeks', () => {
+    const term = { startWeek: 3, endWeek: 8, startDate: '2026-12-23', endDate: '2027-01-06', applyMode: 'week' as const };
+    assert.equal(firstTeachingWeek(term), 3);
+    assert.equal(semesterWeeks(term), 8);
+    assert.deepEqual(teachingWeekDates(3, term.startDate), { start: '2027-01-04', end: '2027-01-10' });
+    const exact = { ...term, applyMode: 'date' as const };
+    assert.equal(firstTeachingWeek(exact), 1);
+    assert.equal(semesterWeeks(exact), 3);
+    assert.deepEqual(teachingWeekDates(1, exact.startDate, exact.endDate), { start: '2026-12-23', end: '2026-12-27' });
+    assert.deepEqual(teachingWeekDates(3, exact.startDate, exact.endDate), { start: '2027-01-04', end: '2027-01-06' });
+    assert.deepEqual(teachingWeekDates(53, 2026), { start: '2026-12-28', end: '2027-01-03' });
   });
 
   await test('January in ISO week 53 shows the selected month and its complete Monday to Sunday weeks', () => {

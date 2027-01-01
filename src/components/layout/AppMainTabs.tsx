@@ -65,7 +65,7 @@ interface AppMainTabsProps {
   onOpenScheduleOverride: (task: GridTask) => void;
   onSaveSchedule: (s: Schedule) => Promise<boolean>;
   onDeleteSchedule: (id: string) => void;
-  onOpenWeekAnchor: () => void;
+  onOpenWeekAnchor: (scheduleId?: string) => void;
   onShowSemester: (schedule?: Schedule) => void;
   onSaveArea: (a: Area) => void;
   onDeleteArea: (id: string) => void;

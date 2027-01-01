@@ -1,4 +1,4 @@
-import { semesterWeeks } from '../../utils/dateUtils';
+import { firstTeachingWeek, semesterWeeks } from '../../utils/dateUtils';
 import React from 'react';
 import { ClipboardPaste, Plus } from 'lucide-react';
 import { DayType, Schedule, ScheduleSessionType, ScheduleSubject } from '../../types/domain';
@@ -118,7 +118,7 @@ export const ScheduleMatrixSessionCell: React.FC<ScheduleMatrixSessionCellProps>
             initialSubject={editingSubject.subject}
             dayType={day.dayType}
             sessionType={session.type}
-            scheduleStartWeek={schedule.startDate && schedule.endDate ? 1 : schedule.startWeek}
+            scheduleStartWeek={firstTeachingWeek(schedule)}
             scheduleEndWeek={semesterWeeks(schedule)}
             firstPeriodStartTime={schedule.firstPeriodStartTime || '07:00'}
             defaultLessonDuration={schedule.lessonDurationMins || 45}

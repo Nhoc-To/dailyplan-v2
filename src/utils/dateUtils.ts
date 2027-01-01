@@ -69,8 +69,23 @@ export function calculateAcademicWeek(currentDate: Date | string, week1StartDate
   return 1 + diff / (7 * 86400000);
 }
 
-export function semesterWeeks(s: Pick<Schedule, 'startDate' | 'endDate' | 'endWeek'>) {
-  return s.startDate && s.endDate ? calculateAcademicWeek(s.endDate, s.startDate) : s.endWeek;
+export function firstTeachingWeek(s: Pick<Schedule, 'startWeek' | 'applyMode' | 'endDate'>) {
+  return s.applyMode === 'date' || (!s.applyMode && s.endDate) ? 1 : s.startWeek;
+}
+
+export function semesterWeeks(s: Pick<Schedule, 'startDate' | 'endDate' | 'endWeek' | 'applyMode'>) {
+  return s.applyMode !== 'week' && s.startDate && s.endDate ? calculateAcademicWeek(s.endDate, s.startDate) : s.endWeek;
+}
+
+export function teachingWeekDates(week: number, anchor: string | number, exactEnd?: string) {
+  const monday = typeof anchor === 'string' ? getMondayOfDate(anchor) : getWeekDateRange(1, anchor).startDate;
+  const day = (offset: number) => formatDateToISO(new Date(monday.getTime() + offset * 86400000));
+  const start = day((week - 1) * 7);
+  const end = day(week * 7 - 1);
+  return {
+    start: exactEnd && typeof anchor === 'string' && start < anchor ? anchor : start,
+    end: exactEnd && end > exactEnd ? exactEnd : end,
+  };
 }
 
 export function formatScheduleRange(
@@ -85,17 +100,12 @@ export function formatScheduleRange(
   const { startWeek, endWeek } = s;
   if (!Number.isInteger(startWeek) || !Number.isInteger(endWeek) ||
       startWeek < 1 || endWeek > 53 || startWeek > endWeek) return '';
-  const anchor = s.startDate || sharedStart;
-  if (anchor) {
-    const monday = getMondayOfDate(anchor).getTime();
-    const day = (offset: number) => formatDateToISO(new Date(monday + offset * 86400000));
-    return label(startWeek, day((startWeek - 1) * 7)) + ' – ' + label(endWeek, day(endWeek * 7 - 1));
-  }
-  if (!isoYear) return '';
-  const last = Math.min(endWeek, getISOWeeksInYear(isoYear));
+  const anchor = s.startDate || sharedStart || isoYear;
+  if (!anchor) return '';
+  const last = typeof anchor === 'number' ? Math.min(endWeek, getISOWeeksInYear(anchor)) : endWeek;
   if (startWeek > last) return 'Năm ISO ' + isoYear + ' không có tuần ' + startWeek + '.';
-  return label(startWeek, formatDateToISO(getWeekDateRange(startWeek, isoYear).startDate)) +
-    ' – ' + label(last, formatDateToISO(getWeekDateRange(last, isoYear).endDate));
+  const dates = (week: number) => teachingWeekDates(week, anchor);
+  return label(startWeek, dates(startWeek).start) + ' – ' + label(last, dates(last).end);
 }
 
 export function weekLabels(info: WeekInfo) {
