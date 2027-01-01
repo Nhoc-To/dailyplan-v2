@@ -115,8 +115,9 @@ export const ExcelFormattingStrip: React.FC<ExcelFormattingStripProps> = ({
     <div
       className={`excel-formatting-strip ${isCompact ? 'is-compact' : ''} ${isLmsMode ? 'lms-inspectable' : ''}`}
       data-inspect-label="Thanh Công Thức Excel"
-      onClick={e => {
+      onClickCapture={e => {
         if (isLmsMode) {
+          e.preventDefault();
           e.stopPropagation();
           onInspectElement?.('formulaStrip', e.currentTarget.getBoundingClientRect());
         }

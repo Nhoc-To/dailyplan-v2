@@ -42,7 +42,9 @@ export function useAppearanceDrawerState({
   const [searchQuery, setSearchQuery] = useState('');
   const [showAdvancedGeo, setShowAdvancedGeo] = useState(false);
   const [isDraggingSlider, setIsDraggingSlider] = useState(false);
-  const [selectedElementKey, setSelectedElementKey] = useState<string>('card');
+  const viewTarget = activeViewTab === 'analytics' ? 'bento' :
+    activeViewTab && activeViewTab !== 'weekly' ? activeViewTab : 'card';
+  const [selectedElementKey, setSelectedElementKey] = useState<string>(activeInspectTarget || viewTarget);
   const [profileNameInput, setProfileNameInput] = useState('');
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [editingProfileName, setEditingProfileName] = useState('');
@@ -62,7 +64,7 @@ export function useAppearanceDrawerState({
 
   useEffect(() => {
     setOpenPaletteKey(null);
-  }, [activeTab]);
+  }, [activeTab, selectedElementKey]);
 
   const showToast = (text: string, type: 'success' | 'info' | 'error' = 'info') => {
     setToastMessage({ text, type });
@@ -103,15 +105,19 @@ export function useAppearanceDrawerState({
 
   const handleSwitchDrawerTab = (nextTab: DrawerTabType) => {
     setActiveTab(nextTab);
-    if (nextTab === 'elements') onSelectInspectTarget?.(selectedElementKey);
-    else onClearInspectTarget?.();
+    if (nextTab === 'elements') {
+      const { preferredTab } = getLmsRegionConfig(selectedElementKey);
+      const key = preferredTab && activeViewTab && preferredTab !== activeViewTab ? viewTarget : selectedElementKey;
+      setSelectedElementKey(key);
+      onSelectInspectTarget?.(key);
+    } else onClearInspectTarget?.();
   };
 
   const handleSelectElementRegion = (key: string) => {
     setSelectedElementKey(key);
     onSelectInspectTarget?.(key);
     const cfg = getLmsRegionConfig(key);
-    if (cfg.preferredTab && onNavigateTab && cfg.preferredTab !== activeViewTab && !(key === 'card' && activeViewTab === 'yearly')) {
+    if (cfg.preferredTab && onNavigateTab && cfg.preferredTab !== activeViewTab) {
       onNavigateTab(cfg.preferredTab);
     }
   };
@@ -136,6 +142,10 @@ export function useAppearanceDrawerState({
     field: 'appBgColor' | 'cardBgColor' | 'headerBgColor' | 'textMainColor' | 'textMutedColor' | 'borderColor' | 'accentColor',
     hex: string
   ) => {
+    if (field === 'appBgColor') {
+      onUpdateSettings({ appBgColor: hex });
+      return;
+    }
     onUpdateSettings({
       themePreset: 'custom',
       appBgColor: activePalette.bgApp,
@@ -152,7 +162,8 @@ export function useAppearanceDrawerState({
   const resetCustomColorField = (
     field: 'appBgColor' | 'cardBgColor' | 'headerBgColor' | 'textMainColor' | 'textMutedColor' | 'borderColor' | 'accentColor'
   ) => {
-    const base = getPresetPalette(activePalette.isDark ? 'cyber-slate' : 'morandi-pastel');
+    const base = getPresetPalette(settings.themePreset === 'custom'
+      ? (activePalette.isDark ? 'cyber-slate' : 'morandi-pastel') : settings.themePreset);
     const fallbackMap = {
       appBgColor: base.bgApp,
       cardBgColor: base.bgCard,

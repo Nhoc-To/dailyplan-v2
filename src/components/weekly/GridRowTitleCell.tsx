@@ -63,7 +63,7 @@ export const GridRowTitleCell: React.FC<GridRowTitleCellProps> = ({
         <label className="grid-title-label">
         {task?.isFromSchedule && task.subjectName && (
           <span className="grid-subject-name" aria-hidden="true" title={localTitle}>
-            {task.isSuspendedInstance ? 'Nghỉ · ' : task.title.startsWith('[HỌC BÙ]') ? 'Bù · ' : ''}
+            {task.isSuspendedInstance ? 'Nghỉ · ' : task.isMakeUpClass ? 'Bù · ' : ''}
             {task.subjectName}
           </span>
         )}
@@ -219,7 +219,7 @@ export const GridRowTitleCell: React.FC<GridRowTitleCellProps> = ({
           </button>
         )}
         {task?.isFromSchedule && (
-          <button type="button" className="btn-schedule-override-trigger" onClick={e => { e.stopPropagation(); onOpenScheduleOverride?.(task); }} title={task.isSuspendedInstance ? 'Môn báo nghỉ tuần này (Bấm hoặc phím S để đổi)' : 'Báo nghỉ / Học bù tuần này (Phím S)'} aria-label={task.isSuspendedInstance ? 'Môn báo nghỉ tuần này' : 'Báo nghỉ hoặc học bù tuần này'} style={{ alignItems: 'center', padding: '1px 4px', marginRight: 2, fontSize: '0.62rem', fontWeight: 700, color: task.isSuspendedInstance ? '#ef4444' : '#64748b', backgroundColor: task.isSuspendedInstance ? 'rgba(239, 68, 68, 0.14)' : 'rgba(100, 116, 139, 0.1)', border: `1px solid ${task.isSuspendedInstance ? '#ef4444' : 'rgba(100, 116, 139, 0.25)'}`, borderRadius: 3, cursor: 'pointer', flexShrink: 0, lineHeight: '14px' }}>
+          <button type="button" className="btn-schedule-override-trigger" onClick={e => { e.stopPropagation(); onOpenScheduleOverride?.(task); }} title={task.isSuspendedInstance ? 'Môn báo nghỉ tuần này (Bấm hoặc phím S để đổi)' : 'Điều chỉnh buổi học, phòng hoặc link (phím S)'} aria-label={task.isSuspendedInstance ? 'Môn báo nghỉ tuần này' : 'Điều chỉnh buổi học tuần này'} style={{ alignItems: 'center', padding: '1px 4px', marginRight: 2, fontSize: '0.62rem', fontWeight: 700, color: task.isSuspendedInstance ? '#ef4444' : '#64748b', backgroundColor: task.isSuspendedInstance ? 'rgba(239, 68, 68, 0.14)' : 'rgba(100, 116, 139, 0.1)', border: `1px solid ${task.isSuspendedInstance ? '#ef4444' : 'rgba(100, 116, 139, 0.25)'}`, borderRadius: 3, cursor: 'pointer', flexShrink: 0, lineHeight: '14px' }}>
             {task.isSuspendedInstance ? 'Nghỉ' : 'S'}
           </button>
         )}

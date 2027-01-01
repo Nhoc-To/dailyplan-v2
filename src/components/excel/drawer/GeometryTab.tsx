@@ -254,9 +254,10 @@ export const GeometryTab: React.FC<{ ctx: DrawerContext }> = ({ ctx }) => {
                   {/* Schedule Colors */}
                   <div className="control-item-card">
                     <div className="control-label-row">
-                      <span>Màu môn học trên lịch học:</span>
+                      <span>Màu buổi học</span>
                       <button type="button" className="control-reset-mini-btn" onClick={() => resetSingleField('scheduleColors')} title="Reset toàn bộ"><RotateCcw size={10} /></button>
                     </div>
+                    <p className="drawer-section-hint">B-Learning có màu tím trên TKB. Lịch tuần và lịch giờ dùng màu lý thuyết hoặc trực tuyến theo từng buổi.</p>
                     <div className="custom-palette-list">
                       <ColorHexRow
                         label="Lý thuyết"

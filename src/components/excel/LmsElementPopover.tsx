@@ -40,7 +40,7 @@ export const LmsElementPopover: React.FC<LmsElementPopoverProps> = ({
     const top = Math.max(8, Math.min(vh - POP_HEIGHT - 12, anchor.rect.top + Math.min(48, anchor.rect.height / 2)));
     setPos({ top, left });
     setActiveColorField(null);
-  }, [anchor?.target]);
+  }, [anchor]);
 
   useEffect(() => {
     const clearLive = () => {

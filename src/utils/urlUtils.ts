@@ -24,6 +24,18 @@ export function extractAndNormalizeUrl(text: string): string {
   return `https://${trimmed}`;
 }
 
+export function classMeetingUrl(value: string): string | undefined {
+  const input = value.trim();
+  if (!input || /[\s\\<>"']/.test(input)) return;
+  try {
+    const url = new URL(/^[a-z][\w+.-]*:/i.test(input) ? input : 'https://' + input);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || !url.hostname.includes('.')) return;
+    return url.href;
+  } catch {
+    return;
+  }
+}
+
 export function normalizeUrl(rawUrl: string): string {
   return extractAndNormalizeUrl(rawUrl);
 }

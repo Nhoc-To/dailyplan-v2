@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScheduleSubject, SubjectClassType } from '../../types/domain';
 import { openExternalUrl, extractAndNormalizeUrl } from '../../utils/urlUtils';
-import { ScheduleConflict } from '../../utils/scheduleUtils';
+import { formatWeeksList, ScheduleConflict } from '../../utils/scheduleUtils';
 import {
   Edit2,
   Trash2,
@@ -196,7 +196,8 @@ export const SubjectBox: React.FC<SubjectBoxProps> = ({
                 type="button"
                 className="btn-subject-action"
                 onClick={() => onOpenOverride(subject)}
-                title="Báo nghỉ / Học bù / Đổi phòng riêng tuần này (Phím S)"
+                title="Điều chỉnh buổi học, phòng hoặc link tuần này (phím S)"
+                aria-label="Điều chỉnh buổi học tuần này"
               >
                 <CalendarClock size={11} />
               </button>
@@ -317,9 +318,9 @@ export const SubjectBox: React.FC<SubjectBoxProps> = ({
         {/* Dòng 6b: Thông tin B-Learning (Tuần Online) */}
         {(subject.classType === 'blearning' || (subject.onlineWeeks && subject.onlineWeeks.length > 0)) && (
           <div className="subject-info-row text-blearning" title={`B-Learning: Tuần online ${subject.onlineWeeks?.join(', ') || 'Chưa định cấu hình'}`}>
-            <Layers size={10} className="info-icon" style={{ color: '#a855f7' }} />
-            <span className="info-val" style={{ color: '#9333ea', fontWeight: 600 }}>
-              Online: T.{subject.onlineWeeks && subject.onlineWeeks.length > 0 ? subject.onlineWeeks.join(', ') : 'Chưa set'}
+            <Globe size={11} className="info-icon" />
+            <span className="info-val">
+              {subject.onlineWeeks?.length ? `Online tuần ${formatWeeksList(subject.onlineWeeks)}` : 'Chưa chọn tuần online'}
             </span>
           </div>
         )}

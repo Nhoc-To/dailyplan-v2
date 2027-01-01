@@ -10,7 +10,10 @@ body.lms-edit-active .lms-inspectable {
 
 body.lms-edit-active .lms-inspectable:hover {
   outline: 2px solid #0284c7 !important;
-  background: rgba(56, 189, 248, 0.06) !important;
+}
+
+body.lms-edit-active .lms-inspectable :is(input, select, textarea, button:disabled) {
+  pointer-events: none;
 }
 
 body.lms-edit-active .lms-inspectable:hover::after {
@@ -106,7 +109,7 @@ body.theme-dark .palette-swatch-hex {
   min-height: 52px;
   border-radius: 6px;
   border: 1px solid var(--border-color, #ede8de);
-  background: var(--bg-app, #f8fafc);
+  background: var(--bg-subtle, #f8fafc);
   color: var(--text-main, #1e293b);
   padding: 6px 8px;
   font-size: 0.72rem;
@@ -235,7 +238,8 @@ body.theme-dark .styler-effect-btn {
 /* ==========================================================================
    CSS VARIABLES BINDING TO RENDERED ELEMENTS
    ========================================================================== */
-.grid-cell-card {
+.day-cell-card {
+  --row-text: var(--lms-card-color, var(--text-primary));
   background-color: var(--lms-card-bg, var(--bg-card)) !important;
   color: var(--lms-card-color, inherit) !important;
   border-color: var(--lms-card-border-color, var(--border-color)) !important;
@@ -245,6 +249,23 @@ body.theme-dark .styler-effect-btn {
   box-shadow: var(--lms-card-shadow, var(--shadow-card)) !important;
   opacity: var(--lms-card-opacity, 1) !important;
   backdrop-filter: blur(var(--lms-card-blur, var(--surface-card-blur, 0px))) !important;
+}
+
+.grid-sheet-row[data-lesson] {
+  border-left: 3px solid var(--lesson-color);
+  background-color: var(--lesson-bg) !important;
+}
+
+.cell-cat-badge-fixed {
+  display: block;
+  text-align: center;
+  background: var(--lesson-bg);
+  border: 1px solid var(--lesson-edge);
+  color: var(--lesson-ink);
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .grid-sheet-row {
@@ -259,15 +280,14 @@ body.theme-dark .styler-effect-btn {
   opacity: var(--lms-taskRow-opacity, 1) !important;
 }
 
-.grid-sheet-row .task-title-input,
+.grid-sheet-row .cell-input-title,
 .grid-sheet-row .cell-select-time,
 .grid-sheet-row .cell-select-cat {
   font-size: var(--lms-taskRow-font-size, var(--app-task-font-size, 12px)) !important;
-  color: var(--lms-taskRow-color, var(--text-primary));
+  color: var(--lms-taskRow-color, var(--row-text));
 }
 
 .theme-light .day-cell-card .day-header-container,
-.theme-light .special-urgent-cell .special-header-container,
 .day-header-container {
   background: var(--lms-dayHeader-bg, var(--bg-card)) !important;
   color: var(--lms-dayHeader-color, var(--text-main)) !important;
@@ -282,6 +302,7 @@ body.theme-dark .styler-effect-btn {
 }
 
 .app-top-header {
+  --text-main: var(--lms-headerBar-color, var(--text-primary));
   background-color: var(--lms-headerBar-bg, var(--bg-header)) !important;
   color: var(--lms-headerBar-color, var(--text-main)) !important;
   border-bottom-color: var(--lms-headerBar-border-color, var(--border-color)) !important;
@@ -316,7 +337,9 @@ body.theme-dark .excel-formatting-strip .format-btn {
 }
 
 .gantt-header-row,
+.gantt-grid-scroll-wrapper,
 .gantt-unscheduled-tray {
+  --text-main: var(--lms-gantt-color, var(--text-primary));
   background: var(--lms-gantt-bg, var(--bg-card)) !important;
   color: var(--lms-gantt-color, var(--text-main)) !important;
   border-color: var(--lms-gantt-border-color, var(--border-color)) !important;
@@ -345,6 +368,7 @@ body.theme-light .vscode-menubar .vscode-menu-btn {
 }
 
 .special-urgent-cell {
+  --row-text: var(--lms-urgentBox-color, var(--text-primary));
   background-color: var(--lms-urgentBox-bg, var(--bg-card)) !important;
   color: var(--lms-urgentBox-color, inherit) !important;
   border-color: var(--lms-urgentBox-border-color, var(--border-color)) !important;
@@ -356,7 +380,24 @@ body.theme-light .vscode-menubar .vscode-menu-btn {
   backdrop-filter: blur(var(--lms-urgentBox-blur, var(--surface-card-blur, 0px))) !important;
 }
 
-.bento-card {
+.special-urgent-cell .special-header-container {
+  background-color: var(--lms-urgentBox-bg, var(--bg-card)) !important;
+  color: var(--lms-urgentBox-color, var(--text-main));
+}
+
+.yearly-plan-view-container :is(.area-table-card, .workload-card, .plan-empty) {
+  --text-main: var(--lms-yearly-color, var(--text-primary));
+  color: var(--text-main);
+  background: var(--lms-yearly-bg, var(--bg-card));
+  border: var(--lms-yearly-border-width, 1px) solid var(--lms-yearly-border-color, var(--border-color));
+  border-radius: var(--lms-yearly-radius, var(--app-radius-card, 12px));
+  box-shadow: var(--lms-yearly-shadow, var(--shadow-card));
+  opacity: var(--lms-yearly-opacity, 1);
+  backdrop-filter: blur(var(--lms-yearly-blur, var(--surface-card-blur, 0px)));
+}
+
+.bento-card, .analytics-empty {
+  --text-main: var(--lms-bento-color, var(--text-primary));
   background: var(--lms-bento-bg, var(--bg-card)) !important;
   color: var(--lms-bento-color, var(--text-main)) !important;
   border-color: var(--lms-bento-border-color, var(--border-color)) !important;
@@ -368,7 +409,10 @@ body.theme-light .vscode-menubar .vscode-menu-btn {
   backdrop-filter: blur(var(--lms-bento-blur, var(--surface-card-blur, 8px))) !important;
 }
 
-.schedule-dashboard-card {
+.schedule-dashboard-card,
+.schedule-inline-expanded-card,
+.schedule-dashboard-top-bar {
+  --text-main: var(--lms-schedule-color, var(--text-primary));
   border-radius: var(--lms-schedule-radius, 12px) !important;
   box-shadow: var(--lms-schedule-shadow, var(--shadow-card)) !important;
   background: var(--lms-schedule-bg, var(--bg-card)) !important;

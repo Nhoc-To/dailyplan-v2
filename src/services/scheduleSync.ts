@@ -1,4 +1,4 @@
-import { DayType, GridTask, Schedule, SubjectClassType, WeekScheduleOverride } from '../types/domain';
+import { DayType, GridTask, Schedule, ScheduleSubject, WeekScheduleOverride } from '../types/domain';
 import {
   calculateAcademicWeek,
   formatDateToISO,
@@ -28,6 +28,22 @@ export function belongsToSchedule(t: GridTask, scheduleId: string) {
   if (t.scheduleId) return t.scheduleId === scheduleId;
   const base = scheduleId + '-' + t.scheduleSubjectId + '-' + t.weekNumber + '-' + t.year;
   return t.id === 'task-sch-' + base || t.id.startsWith('task-sch-makeup-' + base + '-');
+}
+
+// B-learning describes the course. Each occurrence has its own teaching mode.
+function teachingMode(subject: ScheduleSubject, week: number, status?: WeekScheduleOverride['status']) {
+  if (status === 'switch_to_online') return 'online';
+  if (status === 'switch_to_theory') return 'theory';
+  if (status === 'switch_to_practice') return 'practice';
+  if (status !== 'switch_to_offline' && (subject.classType === 'online' || subject.onlineWeeks?.includes(week))) return 'online';
+  if (subject.classType === 'practice' || subject.practiceWeeks?.includes(week)) return 'practice';
+  return 'theory';
+}
+
+function lessonRoom(subject: ScheduleSubject, mode: GridTask['classType'], room?: string) {
+  if (mode === 'online') return 'Học Online';
+  if (room && room !== 'Học Online') return room;
+  return (mode === 'practice' && subject.practiceRoom) || subject.room || '';
 }
 
 /**
@@ -113,60 +129,20 @@ export function syncSchedulesToWeek(
       const isSuspended = subject.classType === 'suspended' ||
         subjectOverride?.status === 'suspended_by_school' ||
         subjectOverride?.status === 'absent_personal';
-      const isForcedOnline = subjectOverride?.status === 'switch_to_online';
-      const isForcedOffline = subjectOverride?.status === 'switch_to_offline';
-      const isForcedPractice = subjectOverride?.status === 'switch_to_practice';
-      const isForcedTheory = subjectOverride?.status === 'switch_to_theory';
-      const overrideRoom =
-        subjectOverride?.status === 'room_changed' && subjectOverride.overrideRoom
-          ? subjectOverride.overrideRoom
-          : subject.room;
-
       const isBlearning = subject.classType === 'blearning';
-      const isConfiguredOnlineWeek = Boolean(
-        subject.onlineWeeks && subject.onlineWeeks.includes(effectiveWeek)
-      );
-      const isOnlineWeek =
-        !isSuspended &&
-        (isForcedOnline ||
-          (!isForcedOffline && !isForcedTheory && !isForcedPractice && (isConfiguredOnlineWeek || subject.classType === 'online')));
+      const status = subjectOverride?.status;
+      const effectiveClassType = isSuspended ? 'suspended' :
+        teachingMode(subject, effectiveWeek, status === 'room_changed' ? 'switch_to_offline' : status);
+      const isOnlineWeek = effectiveClassType === 'online';
+      const isPracticeWeek = effectiveClassType === 'practice';
+      const effectiveRoom = lessonRoom(subject, effectiveClassType, subjectOverride?.overrideRoom);
 
-      const isConfiguredPracticeWeek = Boolean(
-        subject.practiceWeeks && subject.practiceWeeks.includes(effectiveWeek)
-      );
-      const isPracticeWeek =
-        !isSuspended &&
-        !isOnlineWeek &&
-        !isForcedTheory &&
-        (isForcedPractice || isConfiguredPracticeWeek || subject.classType === 'practice');
-
-      let effectiveClassType: SubjectClassType = subject.classType;
-      let effectiveRoom = overrideRoom;
-
-      if (isSuspended) {
-        effectiveClassType = 'suspended';
-      } else if (isOnlineWeek) {
-        effectiveClassType = 'online';
-        effectiveRoom = 'Học Online';
-      } else if (isPracticeWeek) {
-        effectiveClassType = 'practice';
-        effectiveRoom = subjectOverride?.status === 'room_changed' ? overrideRoom : subject.practiceRoom || overrideRoom;
-      } else if (isForcedTheory || isForcedOffline || isBlearning || (subject.practiceWeeks && subject.practiceWeeks.length > 0)) {
-        effectiveClassType = 'theory';
-      }
-
-      let displayTitle = `${subject.name} - ${effectiveRoom} (${subject.code})`;
-      if (isSuspended) {
-        displayTitle = `[NGHỈ] ${subject.name} (${subject.code})`;
-      } else if (isOnlineWeek) {
-        displayTitle = isBlearning
-          ? `[B-LEARNING ONLINE] ${subject.name} (${subject.code})`
-          : `[ONLINE] ${subject.name} (${subject.code})`;
-      } else if (isPracticeWeek && subject.practiceWeeks && subject.practiceWeeks.length > 0) {
-        displayTitle = `[TH] ${subject.name} - ${effectiveRoom} (${subject.code})`;
-      } else if (!isPracticeWeek && subject.practiceWeeks && subject.practiceWeeks.length > 0) {
-        displayTitle = `[LT] ${subject.name} - ${effectiveRoom} (${subject.code})`;
-      }
+      const prefix = isSuspended ? '[NGHỈ] ' :
+        isOnlineWeek ? (isBlearning ? '[B-LEARNING ONLINE] ' : '[ONLINE] ') :
+        isPracticeWeek ? '[TH] ' : subject.practiceWeeks?.length ? '[LT] ' : '';
+      const displayTitle = prefix + subject.name +
+        (!isSuspended && !isOnlineWeek && effectiveRoom ? ' - ' + effectiveRoom : '') +
+        (subject.code ? ' (' + subject.code + ')' : '');
 
       generatedScheduleTasks.push({
         id: taskId,
@@ -195,7 +171,7 @@ export function syncSchedulesToWeek(
         subjectRoom: effectiveRoom,
         subjectPeriods: subject.periods,
         subjectTeacher: subject.teacher,
-        subjectOnlineUrl: isOnlineWeek ? subject.onlineUrl : undefined,
+        subjectOnlineUrl: isOnlineWeek ? subjectOverride?.onlineUrl || subject.onlineUrl : undefined,
         subjectPracticeRoom: subject.practiceRoom,
       });
     });
@@ -206,6 +182,9 @@ export function syncSchedulesToWeek(
       .forEach((makeup, mIdx) => {
         const sub = (schedule.subjects || []).find(s => s.id === makeup.subjectId);
         if (!sub) return;
+        const mode = teachingMode(sub, effectiveWeek, makeup.makeUpOnline === undefined ? undefined :
+          makeup.makeUpOnline ? 'switch_to_online' : 'switch_to_offline');
+        const room = lessonRoom(sub, mode, makeup.overrideRoom);
         const mDayIdx = DAY_INDEX_MAP[makeup.makeUpDay!];
         const makeupDateStr =
           mDayIdx >= 0
@@ -234,7 +213,7 @@ export function syncSchedulesToWeek(
           year: Number(year),
           rowIndex:
             existingMakeup && existingMakeup.rowIndex !== undefined ? existingMakeup.rowIndex : -1,
-          title: `[HỌC BÙ] ${sub.name} - ${makeup.overrideRoom || sub.room} (${sub.code})`,
+          title: '[HỌC BÙ] ' + sub.name + (room ? ' - ' + room : '') + (sub.code ? ' (' + sub.code + ')' : ''),
           areaId: 'area-academic',
           categoryId: 'cat-schedule',
           startTime: makeup.makeUpStartTime || sub.startTime,
@@ -245,13 +224,13 @@ export function syncSchedulesToWeek(
           isFromSchedule: true,
           isMakeUpClass: true,
           scheduleSubjectId: sub.id,
-          classType: sub.classType,
+          classType: mode,
           subjectName: sub.name,
           subjectCode: sub.code,
-          subjectRoom: makeup.overrideRoom || sub.room,
+          subjectRoom: room,
           subjectPeriods: sub.periods,
           subjectTeacher: sub.teacher,
-          subjectOnlineUrl: sub.classType === 'online' ? sub.onlineUrl : undefined,
+          subjectOnlineUrl: mode === 'online' ? makeup.onlineUrl || sub.onlineUrl : undefined,
         });
       });
   });

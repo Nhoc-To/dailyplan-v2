@@ -94,8 +94,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     <header
       className={`app-top-header ${isLmsMode ? 'lms-inspectable' : ''}`}
       data-inspect-label="Thanh điều hướng"
-      onClick={e => {
-        if (isLmsMode && !(e.target as HTMLElement).closest('button')) {
+      onClickCapture={e => {
+        if (isLmsMode) {
+          e.preventDefault();
           e.stopPropagation();
           onInspectElement?.('headerBar', e.currentTarget.getBoundingClientRect());
         }

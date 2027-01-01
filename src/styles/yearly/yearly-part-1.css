@@ -32,6 +32,10 @@
 }
 
 .panel-header-row {
+  background: var(--bg-header);
+  padding: 6px 10px;
+  gap: 8px;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;

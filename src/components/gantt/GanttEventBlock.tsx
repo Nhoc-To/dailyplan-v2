@@ -37,14 +37,10 @@ export const GanttEventBlock: React.FC<GanttEventBlockProps> = ({
 
   const cat = getCategory(ev.task.categoryId);
   const isSch = Boolean(ev.task.isFromSchedule || ev.task.scheduleSubjectId);
-  let boxBg = `${cat.color}25`;
-  let boxBorder = cat.color;
-  let textColor = cat.color;
-  if (isSch) {
-    if (ev.task.classType === 'practice') { boxBg = 'rgba(34, 197, 94, 0.16)'; boxBorder = '#22c55e'; textColor = '#22c55e'; }
-    else if (ev.task.classType === 'online') { boxBg = 'rgba(59, 130, 246, 0.16)'; boxBorder = '#3b82f6'; textColor = '#60a5fa'; }
-    else { boxBg = 'rgba(255, 255, 255, 0.12)'; boxBorder = '#ffffff'; textColor = '#f8fafc'; }
-  }
+  const boxBorder = isSch ? 'var(--lesson-color)' : cat.color;
+  const boxBg = isSch ? 'var(--lesson-bg)' : `${cat.color}25`;
+  const edge = isSch ? 'var(--lesson-edge)' : `${boxBorder}40`;
+  const textColor = isSch ? 'var(--lesson-ink)' : cat.color;
 
   const isSelected = selectedTaskIds?.has(ev.task.id);
   const isKeyboardFocused = focusedTaskId === ev.task.id;
@@ -55,12 +51,12 @@ export const GanttEventBlock: React.FC<GanttEventBlockProps> = ({
 
   const resolvedSub = isSch
     ? {
-        name: fullSub?.name || schName || ev.task.title,
+        name: (ev.task.isMakeUpClass ? 'Bù · ' : '') + (ev.task.subjectName || fullSub?.name || schName || ev.task.title),
         code: fullSub?.code || (schDetails.includes('(') ? schDetails.match(/\((.*?)\)/)?.[1] : '') || '',
         room: ev.task.subjectRoom || fullSub?.room || (schDetails ? schDetails.replace(/\(.*?\)/, '').trim() : '') || 'Chưa xếp phòng',
         teacher: fullSub?.teacher || '',
         periods: fullSub?.periods || '',
-        classType: ev.task.classType || fullSub?.classType || 'theory',
+        classType: ev.task.classType || 'theory',
         onlineUrl: ev.task.subjectOnlineUrl || '',
         note: fullSub?.note || '',
       }
@@ -73,6 +69,7 @@ export const GanttEventBlock: React.FC<GanttEventBlockProps> = ({
     <div
       key={ev.task.id}
       data-task-id={ev.task.id}
+      data-lesson={resolvedSub?.classType}
       tabIndex={0}
       className={`gantt-event-box ${ev.task.isCompleted ? 'box-completed' : ''} ${isSch ? 'gantt-event-schedule' : ''} ${isThisResizing ? 'is-resizing-box' : ''} ${isSelected ? 'box-selected' : ''} ${isKeyboardFocused ? 'is-keyboard-focused' : ''} ${ev.totalCols >= 3 ? 'is-dense-cluster' : ''} ${ev.totalCols >= 3 && ev.colIndex === ev.totalCols - 1 ? 'is-right-anchored' : ''} ${activeHeight < 36 ? 'is-compact' : activeHeight >= 90 ? 'is-huge' : activeHeight >= 55 ? 'is-large' : 'is-medium'}`}
       draggable={!isThisResizing && !isSch}
@@ -99,8 +96,8 @@ export const GanttEventBlock: React.FC<GanttEventBlockProps> = ({
       }}
       style={{
         top: `${ev.top}px`, height: `${activeHeight}px`, left: `${ev.left}%`, width: `calc(${ev.width}% - 3px)`,
-        backgroundColor: boxBg, borderLeft: `4px solid ${boxBorder}`, borderTop: `1px solid ${boxBorder}40`,
-        borderRight: `1px solid ${boxBorder}40`, borderBottom: `1px solid ${boxBorder}40`,
+        backgroundColor: boxBg, borderLeft: `4px solid ${boxBorder}`, borderTop: `1px solid ${edge}`,
+        borderRight: `1px solid ${edge}`, borderBottom: `1px solid ${edge}`,
         cursor: isSch ? 'default' : 'grab', position: 'absolute', zIndex: isThisResizing ? 40 : isSelected ? 25 : 10,
       }}
       onClick={e => {

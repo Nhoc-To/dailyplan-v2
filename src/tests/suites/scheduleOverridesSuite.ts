@@ -1,7 +1,10 @@
 import assert from 'node:assert';
 import { getISOWeek, getWeekInfoByOffset, calculateAcademicWeek } from '../../utils/dateUtils.js';
 import { parseCustomWeeksString, formatWeeksList, generateEvenWeeks, generateOddWeeks, STREAMLINED_CLASS_TYPES, detectScheduleConflicts } from '../../utils/scheduleUtils.js';
-import { TaskService } from '../../services/taskService.js';
+import { DEFAULT_SCHEDULES, TaskService } from '../../services/taskService.js';
+import { classMeetingUrl } from '../../utils/urlUtils.js';
+import { changeOverride } from '../../services/planChanges.js';
+import { readPlan } from '../../services/planSchema.js';
 import { Schedule } from '../../types/domain.js';
 import { test } from '../testHarness.js';
 
@@ -139,6 +142,36 @@ export async function runScheduleOverridesSuite(): Promise<void> {
     assert.strictEqual(w4Tasks.length, 1);
     assert.strictEqual(w4Tasks[0].classType, 'theory');
     assert.strictEqual(w4Tasks[0].subjectRoom, 'B1-302');
+  });
+  await test('Weekly links, rooms and makeup sessions stay independent after backup and reset', () => {
+    const base = DEFAULT_SCHEDULES[0];
+    const subject = { ...base.subjects[0], classType: 'blearning' as const, onlineWeeks: [2], onlineUrl: 'https://meet.example.org/base' };
+    const schedule = { ...base, subjects: [subject] };
+    const key = { subjectId: subject.id, weekNumber: 1, year: 2027 };
+    const link = classMeetingUrl(' meet.example.org/week?code=1 ');
+    assert.strictEqual(link, 'https://meet.example.org/week?code=1');
+    for (const bad of ['javascript:alert(1)', 'file:///tmp/a.org', 'https://user:pass@example.org', 'abc xyz']) {
+      assert.strictEqual(classMeetingUrl(bad), undefined);
+    }
+    const changed = changeOverride(schedule, subject.id, 1, 2027, { ...key, status: 'switch_to_online', onlineUrl: link });
+    const added = changeOverride(changed, subject.id, 1, 2027, { ...key, status: 'makeup', id: 'makeup1',
+      makeUpDay: 'fri', makeUpStartTime: '10:00', makeUpEndTime: '11:00', makeUpOnline: false, overrideRoom: 'A3' });
+    const raw = JSON.stringify({ areas: [], categories: [], tasks: [], schedules: [added] });
+    assert.throws(() => readPlan(JSON.parse(raw.replace(link!, 'javascript:alert(1)'))), /onlineUrl/);
+    const saved = readPlan(JSON.parse(raw)).schedules[0];
+    const week = (s: Schedule, n = 1) => TaskService.syncSchedulesToWeek([s], [], n, 2027);
+    const [lesson, makeup] = week(saved);
+    assert.strictEqual(lesson.subjectOnlineUrl, link);
+    assert.strictEqual(makeup.classType, 'theory');
+    assert.strictEqual(makeup.subjectRoom, 'A3');
+    assert.strictEqual(makeup.subjectOnlineUrl, undefined);
+    assert.strictEqual(week(saved, 2)[0].subjectOnlineUrl, subject.onlineUrl);
+    const reset = changeOverride(saved, subject.id, 1, 2027, null);
+    assert.strictEqual(week(reset)[0].subjectOnlineUrl, undefined);
+    assert.strictEqual(week(reset).length, 2);
+    const room = changeOverride(reset, subject.id, 2, 2027, { ...key, status: 'switch_to_offline', overrideRoom: 'C5' });
+    assert.strictEqual(week(room, 2)[0].subjectRoom, 'C5');
+    assert.strictEqual(week(room, 2)[0].subjectOnlineUrl, undefined);
   });
   await test('detectScheduleConflicts accurately detects overlapping classes on same day and excludes completed/suspended items', () => {
     const sampleItems = [

@@ -17,6 +17,8 @@ interface CommonCellProps {
   handleColDrop: (e: React.DragEvent, targetColKey: ColumnKeyType) => void;
 }
 
+const lessonLabels = { theory: 'LT', practice: 'TH', online: 'Online', suspended: 'Nghỉ', blearning: 'LT' };
+
 const NAV_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter']);
 
 export const GridRowCatCell: React.FC<CommonCellProps & {
@@ -43,11 +45,10 @@ export const GridRowCatCell: React.FC<CommonCellProps & {
         <span
           tabIndex={-1} data-day-type={dayType} data-slot-index={slotIndex} data-col-key="cat"
           className="cell-cat-badge-fixed"
-          title="Phân loại cố định: Thời khoá biểu (TKB) - Chỉ chỉnh sửa tại màn hình Thời khoá biểu"
+          title={`Thời khóa biểu · ${task.classType === 'theory' ? 'Lý thuyết' : task.classType === 'practice' ? 'Thực hành' : lessonLabels[task.classType ?? 'theory']}`}
           onKeyDown={e => { if (NAV_KEYS.has(e.key)) { onNavigateKey(e, slotIndex, 'cat'); } }}
-          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#06b6d4', backgroundColor: 'rgba(6, 182, 212, 0.16)', border: '1px solid rgba(6, 182, 212, 0.35)', borderRadius: 4, fontSize: '0.65rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, cursor: 'not-allowed', userSelect: 'none' }}
         >
-          TKB
+          {lessonLabels[task.classType ?? 'theory']}
         </span>
       ) : (
         <select

@@ -156,7 +156,10 @@ body.theme-dark .btn-cell-expand.active {
   }
 
   .grid-sheet-table .cell-cat-badge-fixed {
-    padding-inline: 1px;
+    padding-inline: 0;
+    border-inline: 0;
+    letter-spacing: -0.35px;
+    font-size: 9px;
   }
 
   .grid-sheet-table .cell-select-cat {

@@ -35,7 +35,7 @@ function shiftHexLightness(hex: string, deltaL: number): string {
 export function resolveEffectiveThemePalette(settings: AppearanceSettings): ThemePresetPalette {
   const isCustomMode = settings.themePreset === 'custom';
   const base = isCustomMode
-    ? getPresetPalette(getRelativeLuminance(settings.appBgColor || '#fbf9f5') < 0.25 ? 'cyber-slate' : 'morandi-pastel')
+    ? getPresetPalette(getRelativeLuminance(settings.cardBgColor || '#ffffff') < 0.25 ? 'cyber-slate' : 'morandi-pastel')
     : getPresetPalette(settings.themePreset);
 
   const bgApp = normalizeHex(settings.appBgColor || '') || base.bgApp;
@@ -45,11 +45,10 @@ export function resolveEffectiveThemePalette(settings: AppearanceSettings): Them
   const textMuted = normalizeHex(settings.textMutedColor || '') || base.textMuted;
   const borderColor = normalizeHex(settings.borderColor || '') || base.borderColor;
   const accent = normalizeHex(settings.accentColor || '') || base.accent;
-  const isDark = isCustomMode ? getRelativeLuminance(bgApp) < 0.25 : base.isDark;
+  const isDark = isCustomMode ? getRelativeLuminance(bgCard) < 0.25 : base.isDark;
 
   const shouldDerive =
     isCustomMode ||
-    bgApp !== base.bgApp ||
     bgCard !== base.bgCard ||
     textMain !== base.textMain ||
     textMuted !== base.textMuted ||
@@ -59,7 +58,7 @@ export function resolveEffectiveThemePalette(settings: AppearanceSettings): Them
     return { ...base, bgApp, bgCard, bgHeader, textMain, textMuted, borderColor, accent, isDark };
   }
 
-  const bgSubtle = shiftHexLightness(bgApp, isDark ? 4 : -3);
+  const bgSubtle = shiftHexLightness(bgCard, -3);
   const bgHover = shiftHexLightness(bgCard, isDark ? 6 : -4);
   const bgCardHover = shiftHexLightness(bgCard, isDark ? 4 : -2);
   const mainHsl = hexToHsl(textMain);

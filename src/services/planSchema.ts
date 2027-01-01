@@ -1,4 +1,5 @@
 import { makeupKey } from './scheduleSync';
+import { classMeetingUrl } from '../utils/urlUtils';
 import type { FullDatabaseBackup } from '../types/domain';
 import { getDateStrForTask, getISOWeeksInYear } from '../utils/dateUtils';
 
@@ -122,6 +123,9 @@ export function readPlan(value: unknown, current?: PlanData, importing = true): 
         requireField(o && local.has(o.subjectId) && statuses.includes(o.status) &&
           integer(o.weekNumber, 1, 53) && String(o.weekNumber) === week && integer(o.year, 1000, 9999) &&
           o.weekNumber <= getISOWeeksInYear(o.year), q + '[' + j + ']');
+        requireField(o.onlineUrl === undefined || (text(o.onlineUrl) && /^https?:\/\//i.test(o.onlineUrl) &&
+          classMeetingUrl(o.onlineUrl)), q + '.onlineUrl');
+        requireField(o.makeUpOnline === undefined || typeof o.makeUpOnline === 'boolean', q + '.makeUpOnline');
         if (o.status === 'makeup') requireField(o.makeUpDay && days.includes(o.makeUpDay) &&
           time(o.makeUpStartTime) && end(o.makeUpEndTime) && o.makeUpStartTime! < o.makeUpEndTime! &&
           (!o.id || text(o.id)), q + '.makeup');

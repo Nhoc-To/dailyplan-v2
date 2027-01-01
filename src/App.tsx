@@ -388,7 +388,10 @@ export const App: React.FC = () => {
           onSaveOverride={async (scheduleId, override) => {
             if (!overrideModalTask?.scheduleSubjectId) return false;
             if (!await ops.handleSaveOverrideWithHistory(scheduleId, overrideModalTask, override)) return false;
-            addToast(override ? 'Đã lưu ngoại lệ lịch học tuần này' : 'Đã khôi phục lịch học gốc', 'success');
+            const message = override?.status === 'makeup' ? 'Đã lưu buổi học bù' :
+              override ? 'Đã cập nhật buổi học tuần này' :
+              overrideModalTask.isMakeUpClass ? 'Đã bỏ buổi học bù' : 'Đã khôi phục lịch học gốc';
+            addToast(message, 'success');
             return true;
           }}
           onCloseHistory={() => history.setIsOpenHistory(false)} onUndoAction={history.handleUndoAction}

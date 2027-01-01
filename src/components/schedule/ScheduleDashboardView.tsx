@@ -64,8 +64,9 @@ export const ScheduleDashboardView: React.FC<ScheduleDashboardViewProps> = ({
     <div
       className={`schedule-dashboard-view-container ${isLmsMode ? 'lms-inspectable' : ''}`}
       data-inspect-label="Thời Khóa Biểu (Tiết học, phòng)"
-      onClick={e => {
+      onClickCapture={e => {
         if (isLmsMode) {
+          e.preventDefault();
           e.stopPropagation();
           onInspectElement?.('schedule', e.currentTarget.getBoundingClientRect());
         }

@@ -78,8 +78,9 @@ export const UrgentBox: React.FC<UrgentBoxProps> = ({
         isSelected ? 'cell-selected' : ''
       } ${isLmsMode ? 'lms-inspectable' : ''}`}
       data-inspect-label="Ô Việc Gấp (UrgentBox)"
-      onClick={e => {
-        if (isLmsMode) {
+      onClickCapture={e => {
+        if (isLmsMode && !(e.target as Element).closest('.grid-sheet-row')) {
+          e.preventDefault();
           e.stopPropagation();
           onInspectElement?.('urgentBox', e.currentTarget.getBoundingClientRect());
         }

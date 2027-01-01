@@ -312,8 +312,9 @@ export const BentoAnalyticsDashboard: React.FC<BentoAnalyticsDashboardProps> = (
     <div
       className={`bento-analytics-wrapper ${isInlineView ? 'inline-mode' : 'modal-mode'} ${isLmsMode ? 'lms-inspectable' : ''}`}
       data-inspect-label="Thẻ Bento Analytics"
-      onClick={e => {
+      onClickCapture={e => {
         if (isLmsMode) {
+          e.preventDefault();
           e.stopPropagation();
           onInspectElement?.('bento', e.currentTarget.getBoundingClientRect());
         }

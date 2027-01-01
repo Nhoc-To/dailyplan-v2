@@ -45,6 +45,18 @@ export async function runLmsAndCopySuite(): Promise<void> {
     assert.notStrictEqual(resolvedLight.bgSubtle, '#f8fafc');
   });
 
+  await test('Changing the app background alone leaves card, cell and control colors unchanged', () => {
+    for (const themePreset of ['custom', 'cyber-slate', 'morandi-pastel'] as const) {
+      const palette = getPresetPalette(themePreset === 'custom' ? 'cyber-slate' : themePreset);
+      const settings = { ...DEFAULT_APPEARANCE_SETTINGS, themePreset, appBgColor: palette.bgApp,
+        cardBgColor: palette.bgCard, borderColor: palette.borderColor, textMainColor: palette.textMain,
+        textMutedColor: palette.textMuted, headerBgColor: palette.bgHeader };
+      const appBgColor = palette.isDark ? '#ffffff' : '#000000';
+      assert.deepStrictEqual(resolveEffectiveThemePalette({ ...settings, appBgColor }),
+        { ...resolveEffectiveThemePalette(settings), bgApp: appBgColor });
+    }
+  });
+
   await test('validateThemeSettings & generateCustomThemeCss handle custom preset, 7 tokens, gradient, and glass surface', () => {
     const customGrad: AppearanceSettings = {
       ...DEFAULT_APPEARANCE_SETTINGS,
@@ -167,8 +179,9 @@ export async function runLmsAndCopySuite(): Promise<void> {
   });
 
   await test('LMS_REGION_CONFIGS defines truthful per-region capabilities without dead radius/shadow/blur on taskRow or bars', () => {
-    const keys: LmsRegionKey[] = ['menuBar', 'headerBar', 'formulaStrip', 'card', 'urgentBox', 'dayHeader', 'taskRow', 'gantt', 'schedule', 'bento', 'notificationCard'];
-    assert.strictEqual(Object.keys(LMS_REGION_CONFIGS).length, 11);
+    const keys: LmsRegionKey[] = ['menuBar', 'headerBar', 'formulaStrip', 'card', 'urgentBox', 'dayHeader', 'taskRow', 'gantt', 'schedule', 'yearly', 'bento', 'notificationCard'];
+    assert.strictEqual(Object.keys(LMS_REGION_CONFIGS).length, keys.length);
+    assert.strictEqual(LMS_REGION_CONFIGS.yearly.preferredTab, 'yearly');
     for (const k of keys) {
       assert.ok(LMS_REGION_CONFIGS[k].label.trim().length > 0);
     }
@@ -182,7 +195,7 @@ export async function runLmsAndCopySuite(): Promise<void> {
     for (const barKey of ['menuBar', 'headerBar', 'formulaStrip'] as const) {
       assert.strictEqual(supportsLmsCapability(barKey, 'height'), true);
     }
-    for (const cardKey of ['card', 'urgentBox', 'schedule', 'bento'] as const) {
+    for (const cardKey of ['card', 'urgentBox', 'schedule', 'yearly', 'bento'] as const) {
       for (const cap of ['bgColor', 'textColor', 'borderColor', 'borderWidth', 'borderRadius', 'opacity', 'backdropBlur', 'boxShadow'] as const) {
         assert.strictEqual(supportsLmsCapability(cardKey, cap), true);
       }

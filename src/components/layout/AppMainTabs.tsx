@@ -144,6 +144,9 @@ export const AppMainTabs: React.FC<AppMainTabsProps> = p => {
             showRoomInfo={p.showScheduleRoomInfo !== false}
             onSaveSchedule={p.onSaveSchedule} onDeleteSchedule={p.onDeleteSchedule}
             onOpenScheduleOverride={(subject, schedule) => {
+              const lesson = p.weekTasks.find(t => t.scheduleId === schedule.id &&
+                t.scheduleSubjectId === subject.id && !t.isMakeUpClass);
+              if (lesson) return p.onOpenScheduleOverride(lesson);
               const { startTime, endTime } = subject.startTime && subject.endTime
                 ? { startTime: subject.startTime, endTime: subject.endTime }
                 : calculatePeriodTimeRange(subject.periods, schedule.firstPeriodStartTime, schedule.lessonDurationMins);
@@ -151,7 +154,7 @@ export const AppMainTabs: React.FC<AppMainTabsProps> = p => {
                 id: `task-sch-${schedule.id}-${subject.id}`, scheduleId: schedule.id, scheduleSubjectId: subject.id, isFromSchedule: true,
                 dayType: subject.dayType, weekNumber: p.weekInfo.weekNumber, year: p.weekInfo.year, rowIndex: 0,
                 title: subject.name, subjectName: subject.name, subjectCode: subject.code, subjectRoom: subject.room,
-                subjectOnlineUrl: subject.onlineUrl, categoryId: p.categories[0]?.id || 'cat-schedule',
+                subjectOnlineUrl: subject.onlineUrl, classType: subject.classType, categoryId: p.categories[0]?.id || 'cat-schedule',
                 startTime, endTime, isCompleted: false, orderIndex: 0, createdAt: new Date().toISOString(),
               });
             }}

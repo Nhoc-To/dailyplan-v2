@@ -363,9 +363,10 @@ export const GridSheetRow: React.FC<GridSheetRowProps> = memo(({
       } ${isSelected ? 'row-multi-selected' : ''} ${isDragOver ? 'row-drag-target' : ''} ${
         task?.isFromSchedule ? 'row-schedule-subject' : ''
       }`}
+      data-lesson={task?.isFromSchedule ? task.classType ?? 'theory' : undefined}
       data-inspect-label="Dòng Công Việc (Task Row)"
       style={
-        isFilled && currentCat
+        isFilled && currentCat && !task?.isFromSchedule
           ? {
               backgroundColor: `${currentCat.color}12`,
               borderLeft: `3px solid ${currentCat.color}`,
@@ -378,12 +379,14 @@ export const GridSheetRow: React.FC<GridSheetRowProps> = memo(({
       onDragOver={handleRowDragOver}
       onDragLeave={handleRowDragLeave}
       onDrop={handleRowDrop}
-      onClick={e => {
+      onClickCapture={e => {
         if (isLmsMode && onInspectElement) {
+          e.preventDefault();
           e.stopPropagation();
           onInspectElement('taskRow', e.currentTarget.getBoundingClientRect());
-          return;
         }
+      }}
+      onClick={e => {
         if (task && onRowClick) {
           onRowClick(e, task.id);
         }

@@ -52,9 +52,13 @@ export const ColorHexRow: React.FC<ColorHexRowProps> = ({
               const raw = e.target.value;
               setDraft(raw);
               const norm = normalizeHex(raw);
-              if (norm) onChangeHex(norm);
+              if (norm && raw.replace(/^#/, '').length === 6) onChangeHex(norm);
             }}
-            onBlur={() => setDraft(value)}
+            onBlur={e => {
+              const norm = normalizeHex(e.currentTarget.value);
+              if (norm && norm !== normalizedVal) onChangeHex(norm);
+              setDraft(norm || value);
+            }}
           />
           <button type="button" className="control-reset-mini-btn" onClick={onReset} title={`Đặt lại ${label}`}>
             <RotateCcw size={10} />

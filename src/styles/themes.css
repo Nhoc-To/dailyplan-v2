@@ -12,7 +12,7 @@
 }
 .theme-light .day-cell-urgent .day-header-container,
 .theme-light .special-urgent-cell .special-header-container {
-  background: var(--bg-card) !important;
+  background: var(--lms-urgentBox-bg, var(--bg-card)) !important;
   border-bottom: 1px solid var(--border-table);
   border-top: 3.5px solid var(--day-color-urgent, #f43f5e) !important;
 }
@@ -352,7 +352,7 @@
 }
 
 .theme-light .schedule-card-liveview-body {
-  background: var(--bg-app);
+  background: var(--lms-schedule-bg, var(--bg-subtle));
 }
 
 .theme-light .schedule-card-footer {

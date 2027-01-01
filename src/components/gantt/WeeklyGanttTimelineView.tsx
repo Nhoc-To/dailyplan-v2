@@ -277,8 +277,9 @@ export const WeeklyGanttTimelineView: React.FC<WeeklyGanttTimelineViewProps> = (
     <div
       className={`gantt-timeline-view-container ${isLmsMode ? 'lms-inspectable' : ''}`}
       data-inspect-label="Tiến Độ Gantt (Vạch giờ, thanh task)"
-      onClick={e => {
+      onClickCapture={e => {
         if (isLmsMode) {
+          e.preventDefault();
           e.stopPropagation();
           onInspectElement?.('gantt', e.currentTarget.getBoundingClientRect());
         }
@@ -331,7 +332,7 @@ export const WeeklyGanttTimelineView: React.FC<WeeklyGanttTimelineViewProps> = (
           </div>
 
           {/* 2. 7 Days Columns */}
-          <div className="gantt-days-columns-grid" onMouseDown={handleTimelineMouseDown}>
+          <div className="gantt-days-columns-grid" onMouseDown={isLmsMode ? undefined : handleTimelineMouseDown}>
             {weekDays.map((day: DayColumnInfo, dayIdx: number) => (
               <GanttDayColumn
                 key={day.dayType} day={day} dayIdx={dayIdx} weekDays={weekDays} tasks={tasks}

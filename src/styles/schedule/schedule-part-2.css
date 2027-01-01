@@ -237,6 +237,12 @@ body.theme-dark .btn-add-subject-slot {
   font-weight: 700;
 }
 
+.subject-box .text-blearning .info-val,
+.subject-box .text-blearning .info-icon {
+  color: inherit;
+  font-weight: 600;
+}
+
 .subject-blearning-pill {
   display: inline-flex;
   align-items: center;

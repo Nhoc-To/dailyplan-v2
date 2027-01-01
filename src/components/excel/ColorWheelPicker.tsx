@@ -304,9 +304,13 @@ export const ColorWheelPicker: React.FC<ColorWheelPickerProps> = ({
             const raw = e.target.value;
             setHexDraft(raw.toUpperCase());
             const norm = normalizeHex(raw);
-            if (norm) emitFromHex(norm);
+            if (norm && raw.replace(/^#/, '').length === 6) emitFromHex(norm);
           }}
-          onBlur={() => setHexDraft(currentHex.slice(1).toUpperCase())}
+          onBlur={e => {
+            const norm = normalizeHex(e.currentTarget.value);
+            if (norm && norm !== currentHex) emitFromHex(norm);
+            else setHexDraft(currentHex.slice(1).toUpperCase());
+          }}
         />
       </div>
 

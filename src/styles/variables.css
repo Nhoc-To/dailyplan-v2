@@ -34,6 +34,23 @@
   --day-color-sun: #059669;
 }
 
+/* Use the actual session mode on both calendars and in print. */
+[data-lesson] {
+  --lesson-color: var(--color-tkb-theory, #f8fafc);
+  --lesson-bg: color-mix(in srgb, var(--lesson-color) 14%, transparent);
+  --lesson-edge: color-mix(in srgb, var(--lesson-color) 38%, transparent);
+  --lesson-ink: color-mix(in srgb, var(--lesson-color) 35%, var(--text-main));
+}
+[data-lesson="online"] { --lesson-color: var(--color-tkb-online, #06b6d4); }
+[data-lesson="practice"] { --lesson-color: var(--color-tkb-practice, #22c55e); }
+[data-lesson="suspended"] { --lesson-color: var(--color-tkb-suspended, #ef4444); }
+[data-lesson="blearning"] { --lesson-color: #8b5cf6; }
+
+.print-task-item[data-lesson],
+.print-schedule-table [data-lesson] td {
+  background-color: var(--lesson-bg);
+}
+
 /* Dark Theme Variables (Luminescent Deep Slate Planner) */
 :root,
 :root.theme-dark,

@@ -186,6 +186,7 @@ export const PrintDocumentView: React.FC<PrintDocumentViewProps> = ({
                         return (
                           <div
                             key={task.id}
+                            data-lesson={task.isFromSchedule ? task.classType : undefined}
                             className={`print-task-item ${task.isCompleted ? 'is-completed' : ''}`}
                           >
                             <span className={`print-checkbox-box ${task.isCompleted ? 'checked' : ''}`}>
@@ -254,7 +255,7 @@ export const PrintDocumentView: React.FC<PrintDocumentViewProps> = ({
                 return dayTasks.map((t, idx) => {
                   const cat = t.categoryId ? catMap.get(t.categoryId) : undefined;
                   return (
-                    <tr key={t.id}>
+                    <tr key={t.id} data-lesson={t.isFromSchedule ? t.classType : undefined}>
                       {idx === 0 && (
                         <td rowSpan={dayTasks.length}>
                           <strong>{col.name}</strong><br />({col.dateStr})
@@ -338,7 +339,7 @@ export const PrintDocumentView: React.FC<PrintDocumentViewProps> = ({
                         sun: 'Chủ Nhật',
                       };
                       return (
-                        <tr key={sub.id}>
+                        <tr key={sub.id} data-lesson={sub.classType}>
                           <td><strong>{dayNameMap[sub.dayType] || sub.dayType}</strong></td>
                           <td><strong>{sub.name}</strong></td>
                           <td>{sub.code || '-'}</td>

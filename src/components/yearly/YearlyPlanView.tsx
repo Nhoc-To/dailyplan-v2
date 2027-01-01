@@ -131,10 +131,11 @@ export const YearlyPlanView: React.FC<YearlyPlanViewProps> = ({
     <div
       className={`yearly-plan-view-container ${isLmsMode ? 'lms-inspectable' : ''}`}
       data-inspect-label="Kế Hoạch Năm (Thẻ lĩnh vực)"
-      onClick={e => {
+      onClickCapture={e => {
         if (isLmsMode) {
+          e.preventDefault();
           e.stopPropagation();
-          onInspectElement?.('card', e.currentTarget.getBoundingClientRect());
+          onInspectElement?.('yearly', e.currentTarget.getBoundingClientRect());
         }
       }}
     >

@@ -88,7 +88,7 @@ body.theme-dark .drawer-header {
 .drawer-search-results {
   padding: 8px 14px;
   border-bottom: 1px solid var(--border-color);
-  background: var(--bg-app);
+  background: var(--bg-subtle);
   display: flex;
   flex-wrap: wrap;
   gap: 5px;

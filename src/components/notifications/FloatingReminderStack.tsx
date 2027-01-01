@@ -96,12 +96,12 @@ export const FloatingReminderStack: React.FC<FloatingReminderStackProps> = ({
           ['--notif-card-radius' as any]: `${card.borderRadiusPx}px`,
           ['--notif-card-blur' as any]: `${card.backdropBlurPx}px`,
           borderLeftColor: accent,
-          opacity: card.opacityPercent / 100,
+          opacity: `var(--lms-notificationCard-opacity, ${card.opacityPercent / 100})`,
           ...(card.colorMode === 'custom'
             ? {
-                ...(card.bgColor ? { background: card.bgColor } : {}),
-                ...(card.textColor ? { color: card.textColor } : {}),
-                ...(card.borderColor ? { borderColor: card.borderColor } : {}),
+                ...(card.bgColor ? { background: `var(--lms-notificationCard-bg, ${card.bgColor})` } : {}),
+                ...(card.textColor ? { color: `var(--lms-notificationCard-color, ${card.textColor})` } : {}),
+                ...(card.borderColor ? { borderColor: `var(--lms-notificationCard-border-color, ${card.borderColor})` } : {}),
               }
             : {}),
         };
@@ -114,8 +114,9 @@ export const FloatingReminderStack: React.FC<FloatingReminderStackProps> = ({
             style={customStyle}
             onMouseEnter={() => setHoveredIds(prev => ({ ...prev, [item.id]: true }))}
             onMouseLeave={() => setHoveredIds(prev => ({ ...prev, [item.id]: false }))}
-            onClick={e => {
-              if (isLmsMode && !(e.target as HTMLElement).closest('button')) {
+            onClickCapture={e => {
+              if (isLmsMode) {
+                e.preventDefault();
                 e.stopPropagation();
                 onInspectElement?.('notificationCard', e.currentTarget.getBoundingClientRect());
               }

@@ -279,12 +279,13 @@ body[data-lms-active-target="menuBar"]:not(.lms-adjusting-live) .vscode-menubar,
 body[data-lms-active-target="headerBar"]:not(.lms-adjusting-live) .app-top-header,
 body[data-lms-active-target="formulaStrip"]:not(.lms-adjusting-live) .excel-formatting-strip,
 body[data-lms-active-target="card"]:not(.lms-adjusting-live) .day-cell-card,
-body[data-lms-active-target="card"]:not(.lms-adjusting-live) .area-table-card,
+body[data-lms-active-target="yearly"]:not(.lms-adjusting-live) :is(.area-table-card, .workload-card, .yearly-left-panel .plan-empty),
+body[data-lms-active-target="notificationCard"]:not(.lms-adjusting-live) .reminder-floating-card,
 body[data-lms-active-target="urgentBox"]:not(.lms-adjusting-live) .special-urgent-cell,
 body[data-lms-active-target="dayHeader"]:not(.lms-adjusting-live) .day-header-container,
 body[data-lms-active-target="gantt"]:not(.lms-adjusting-live) .gantt-header-row,
-body[data-lms-active-target="schedule"]:not(.lms-adjusting-live) .schedule-dashboard-card,
-body[data-lms-active-target="bento"]:not(.lms-adjusting-live) .bento-card {
+body[data-lms-active-target="schedule"]:not(.lms-adjusting-live) :is(.schedule-dashboard-card, .schedule-inline-expanded-card, .schedule-dashboard-top-bar),
+body[data-lms-active-target="bento"]:not(.lms-adjusting-live) :is(.bento-card, .analytics-empty) {
   position: relative;
   outline: 2.5px solid var(--accent-color, #38bdf8) !important;
   outline-offset: -2px !important;
@@ -308,7 +309,7 @@ body[data-lms-active-target="menuBar"]:not(.lms-adjusting-live) .vscode-menubar:
 body[data-lms-active-target="headerBar"]:not(.lms-adjusting-live) .app-top-header::after,
 body[data-lms-active-target="formulaStrip"]:not(.lms-adjusting-live) .excel-formatting-strip::after,
 body[data-lms-active-target="card"]:not(.lms-adjusting-live) .day-cell-card::after,
-body[data-lms-active-target="card"]:not(.lms-adjusting-live) .area-table-card::after,
+body[data-lms-active-target="yearly"]:not(.lms-adjusting-live) .area-table-card::after,
 body[data-lms-active-target="urgentBox"]:not(.lms-adjusting-live) .special-urgent-cell::after,
 body[data-lms-active-target="dayHeader"]:not(.lms-adjusting-live) .day-header-container::after,
 body[data-lms-active-target="taskRow"]:not(.lms-adjusting-live) .grid-sheet-wrapper::after,
@@ -353,8 +354,11 @@ body[data-lms-active-target="formulaStrip"]:not(.lms-adjusting-live) .excel-form
   transform: translateY(-50%);
 }
 
-body[data-lms-active-target="card"]:not(.lms-adjusting-live) .day-cell-card::after,
-body[data-lms-active-target="card"]:not(.lms-adjusting-live) .area-table-card::after {
+body[data-lms-active-target="yearly"]:not(.lms-adjusting-live) .area-table-card::after {
+  content: "Đang sửa: Mục tiêu năm";
+}
+
+body[data-lms-active-target="card"]:not(.lms-adjusting-live) .day-cell-card::after {
   content: "Đang sửa: Thẻ Ngày";
 }
 

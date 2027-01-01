@@ -8,6 +8,7 @@ export type LmsRegionKey =
   | 'urgentBox'
   | 'dayHeader'
   | 'taskRow'
+  | 'yearly'
   | 'gantt'
   | 'schedule'
   | 'bento'
@@ -62,7 +63,7 @@ export const LMS_REGION_CONFIGS: Record<LmsRegionKey, LmsRegionConfig> = {
     key: 'formulaStrip',
     label: 'Thanh định dạng & nhập nhanh',
     shortLabel: 'Thanh nhập nhanh',
-    preferredTab: null,
+    preferredTab: 'weekly',
     capabilities: ['bgColor', 'textColor', 'borderColor', 'borderWidth', 'height', 'opacity'],
     heightRange: { min: 30, max: 52, defaultVal: 38 },
   },
@@ -95,6 +96,13 @@ export const LMS_REGION_CONFIGS: Record<LmsRegionKey, LmsRegionConfig> = {
     capabilities: ['bgColor', 'textColor', 'borderColor', 'borderWidth', 'height', 'fontSize', 'opacity'],
     heightRange: { min: 22, max: 44, defaultVal: 28 },
     fontSizeRange: { min: 10, max: 16, defaultVal: 12 },
+  },
+  yearly: {
+    key: 'yearly',
+    label: 'Mục tiêu năm',
+    shortLabel: 'Mục tiêu năm',
+    preferredTab: 'yearly',
+    capabilities: ['bgColor', 'textColor', 'borderColor', 'borderWidth', 'borderRadius', 'opacity', 'backdropBlur', 'boxShadow'],
   },
   gantt: {
     key: 'gantt',

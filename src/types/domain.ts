@@ -77,6 +77,8 @@ export interface WeekScheduleOverride {
   year: number;
   status: 'suspended_by_school' | 'absent_personal' | 'makeup' | 'room_changed' | 'switch_to_online' | 'switch_to_offline' | 'switch_to_practice' | 'switch_to_theory';
   overrideRoom?: string;
+  onlineUrl?: string;
+  makeUpOnline?: boolean;
   makeUpDay?: Exclude<DayType, 'urgent'>;
   makeUpStartTime?: string;
   makeUpEndTime?: string;

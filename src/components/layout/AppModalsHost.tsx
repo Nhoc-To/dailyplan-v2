@@ -111,7 +111,8 @@ export const AppModalsHost: React.FC<AppModalsHostProps> = p => (
       onSaveProfile={p.onSaveProfile} onApplyProfile={p.onApplyProfile} onDeleteProfile={p.onDeleteProfile}
       onUpdateProfile={p.onUpdateProfile} onRenameProfile={p.onRenameProfile} isInspectPicking={p.isInspectPicking}
       onToggleInspectPicking={p.onToggleInspectPicking} activeInspectTarget={p.activeInspectTarget}
-      onSelectInspectTarget={p.onSetActiveInspectTarget} onClearInspectTarget={() => p.onSetActiveInspectTarget(null)}
+      onSelectInspectTarget={key => { p.onSetInspectPopover(null); p.onSetActiveInspectTarget(key); }}
+      onClearInspectTarget={() => { p.onSetInspectPopover(null); p.onSetActiveInspectTarget(null); }}
       activeViewTab={p.activeTab} onNavigateTab={p.onTabChange} onApplyHarmonicPalette={p.onApplyHarmonicColors}
       onOpenPdfModal={p.onOpenPdfModal} onExportCsv={p.onExportCsv} onExportXlsx={p.onExportXlsx} onExportIcs={p.onExportIcs}
       onOpenWeekAnchor={p.onOpenWeekAnchor} onTestNotification={p.onTestNotification} onOpenNotificationCenter={p.onOpenNotificationCenter}

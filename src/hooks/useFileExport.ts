@@ -29,7 +29,7 @@ export function useFileExport({
   const draftRef = useRef(scheduleDraft);
   useLayoutEffect(() => { draftRef.current = scheduleDraft; });
   const flush = useCallback(async (reason: 'export' | 'manual' | 'close' = 'export') => {
-    if (document.querySelector('.subject-dialog[open], .schedule-create-dialog[open], .week-anchor-dialog[open]')) return false;
+    if (document.querySelector('.lesson-dialog[open], .subject-dialog[open], .schedule-create-dialog[open], .week-anchor-dialog[open]')) return false;
     if (document.activeElement instanceof HTMLElement && document.activeElement.matches('.cell-input-title,.gantt-inline-input,.formula-input,.cat-name-inline-input,.cat-assessment-input')) {
       document.activeElement.blur();
     }

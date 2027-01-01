@@ -77,18 +77,13 @@ export const DayCell = React.memo<DayCellProps>(({
         isSelected ? 'cell-selected' : ''
       } ${isExpanded ? 'is-expanded' : ''} ${isLmsMode ? 'lms-inspectable' : ''}`}
       data-inspect-label="Thẻ Ngày (Bo góc, viền)"
-      onClick={e => {
-        if (isLmsMode) {
-          e.stopPropagation();
-          const headerEl = (e.target as HTMLElement).closest('.day-header-container');
-          if (headerEl) {
-            onInspectElement?.('dayHeader', headerEl.getBoundingClientRect());
-          } else {
-            onInspectElement?.('card', e.currentTarget.getBoundingClientRect());
-          }
-        } else if (onSelectDay) {
-          onSelectDay();
-        }
+      onClick={isLmsMode ? undefined : onSelectDay}
+      onClickCapture={e => {
+        if (!isLmsMode || (e.target as Element).closest('.grid-sheet-row')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const header = (e.target as Element).closest('.day-header-container');
+        onInspectElement?.(header ? 'dayHeader' : 'card', (header ?? e.currentTarget).getBoundingClientRect());
       }}
     >
       <DayHeaderStats
