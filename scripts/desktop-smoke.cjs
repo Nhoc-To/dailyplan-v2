@@ -410,6 +410,8 @@ async function run() {
     await click('.btn-create-schedule');
     await open('.schedule-create-form');
     await enter('.schedule-create-form .week-start-field input', '2026-10-07', 'End');
+    assert.equal(await js('document.querySelector(".schedule-create-form .schedule-range").textContent'),
+      'Tuần 1 · 05/10/2026 – Tuần 25 · 28/03/2027');
     await click('.semester-display-choice input');
     await click('.schedule-create-dialog .btn-create-submit');
     await open('.schedule-inline-expanded-card');
@@ -426,6 +428,8 @@ async function run() {
     await click('.btn-inline-save');
     await enter('.input-schedule-name', 'Học kỳ mùa thu', 'End');
     await enter('.schedule-inline-expanded-card .week-start-field input', '2026-10-14', 'End');
+    assert.equal(await js('document.querySelector(".input-group-range .schedule-range").textContent'),
+      'Tuần 1 · 12/10/2026 – Tuần 25 · 04/04/2027');
     await js('window.originalConfirm = window.confirm; window.confirm = () => false; true');
     await click('.btn-minimize-schedule');
     await js('window.confirm = window.originalConfirm; true');

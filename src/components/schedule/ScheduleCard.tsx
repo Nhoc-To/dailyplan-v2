@@ -1,4 +1,3 @@
-import { semesterWeeks } from '../../utils/dateUtils';
 import React, { useState } from 'react';
 import { Schedule } from '../../types/domain';
 import { ScheduleMatrixTable } from './ScheduleMatrixTable';
@@ -7,6 +6,7 @@ import { Calendar, Trash2, CheckCircle2, Circle, Layers, Maximize2, Edit3 } from
 
 interface ScheduleCardProps {
   schedule: Schedule;
+  rangeLabel: string;
   completed: number;
   showRoomInfo?: boolean;
   onOpenDetail: (schedule: Schedule) => void;
@@ -15,7 +15,7 @@ interface ScheduleCardProps {
 }
 
 export const ScheduleCard: React.FC<ScheduleCardProps> = ({
-  schedule, completed,
+  schedule, completed, rangeLabel,
   showRoomInfo = true,
   onOpenDetail,
   onToggleActive,
@@ -41,15 +41,10 @@ export const ScheduleCard: React.FC<ScheduleCardProps> = ({
             </h3>
             <div className="schedule-card-meta">
               <span className="meta-semester">{schedule.semester || 'Học kỳ'}</span>
-              <span className="meta-weeks">
+              <span className="meta-weeks" title="Thời gian áp dụng">
                 <Calendar size={11} />
-                Tuần {schedule.endDate ? 1 : schedule.startWeek} – {semesterWeeks(schedule)}
+                {rangeLabel}
               </span>
-              {schedule.startDate && (
-                <span className="meta-dates" title="Khoảng ngày áp dụng">
-                  {schedule.startDate.split('-').reverse().join('/')}{schedule.endDate && ' – ' + schedule.endDate.split('-').reverse().join('/')}
-                </span>
-              )}
             </div>
           </div>
         </div>

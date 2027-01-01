@@ -73,6 +73,31 @@ export function semesterWeeks(s: Pick<Schedule, 'startDate' | 'endDate' | 'endWe
   return s.startDate && s.endDate ? calculateAcademicWeek(s.endDate, s.startDate) : s.endWeek;
 }
 
+export function formatScheduleRange(
+  s: Pick<Schedule, 'startDate' | 'endDate' | 'startWeek' | 'endWeek' | 'applyMode'>,
+  isoYear?: number, sharedStart?: string
+) {
+  const label = (week: number, date: string) => 'Tuần ' + week + ' · ' + date.split('-').reverse().join('/');
+  if (s.applyMode === 'date' || (!s.applyMode && s.endDate)) {
+    if (!s.startDate || !s.endDate || s.endDate < s.startDate) return '';
+    return label(1, s.startDate) + ' – ' + label(semesterWeeks(s), s.endDate);
+  }
+  const { startWeek, endWeek } = s;
+  if (!Number.isInteger(startWeek) || !Number.isInteger(endWeek) ||
+      startWeek < 1 || endWeek > 53 || startWeek > endWeek) return '';
+  const anchor = s.startDate || sharedStart;
+  if (anchor) {
+    const monday = getMondayOfDate(anchor).getTime();
+    const day = (offset: number) => formatDateToISO(new Date(monday + offset * 86400000));
+    return label(startWeek, day((startWeek - 1) * 7)) + ' – ' + label(endWeek, day(endWeek * 7 - 1));
+  }
+  if (!isoYear) return '';
+  const last = Math.min(endWeek, getISOWeeksInYear(isoYear));
+  if (startWeek > last) return 'Năm ISO ' + isoYear + ' không có tuần ' + startWeek + '.';
+  return label(startWeek, formatDateToISO(getWeekDateRange(startWeek, isoYear).startDate)) +
+    ' – ' + label(last, formatDateToISO(getWeekDateRange(last, isoYear).endDate));
+}
+
 export function weekLabels(info: WeekInfo) {
   const iso = 'Tuần ' + info.weekNumber + '/' + getISOWeeksInYear(info.year) + ' · ' + info.year;
   if (info.displayWeekMode === 'iso') return [iso];

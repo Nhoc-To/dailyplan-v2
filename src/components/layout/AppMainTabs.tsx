@@ -140,7 +140,7 @@ export const AppMainTabs: React.FC<AppMainTabsProps> = p => {
       <AppErrorBoundary onResetTab={() => p.onSetActiveTab('weekly')}>
         <Suspense fallback={<ViewLoadingFallback />}>
           <ScheduleDashboardView scheduleDraft={p.scheduleDraft}
-            schedules={p.schedules} tasks={p.allTasks} weekInfo={p.weekInfo}
+            schedules={p.schedules} tasks={p.allTasks} weekInfo={p.weekInfo} customWeek1StartDate={p.customWeek1StartDate}
             showRoomInfo={p.showScheduleRoomInfo !== false}
             onSaveSchedule={p.onSaveSchedule} onDeleteSchedule={p.onDeleteSchedule}
             onOpenScheduleOverride={(subject, schedule) => {

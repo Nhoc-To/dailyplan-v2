@@ -58,7 +58,7 @@ export default function WeekAnchorModal({ schedules, selected, settings, week, o
         </select>
       </label>
       {!target && <label>Tên học kỳ<input value={name} placeholder="Học kỳ 1" onChange={e => setName(e.target.value)} /></label>}
-      <WeekStartField value={date} onChange={setDate} max={target?.endDate} exact={!!target?.endDate}
+      <WeekStartField showExamples value={date} onChange={setDate} max={target?.endDate} exact={!!target?.endDate}
         required={!!target?.startDate || mode !== 'iso'} />
       <small>{target ? 'Đổi ngày sẽ tính lại buổi học của riêng TKB này. Các ngoại lệ vẫn gắn với ngày thực tế.' :
         'Mốc chung áp dụng cho mọi TKB chưa có ngày riêng. Để trống khi dùng tuần năm để trở về lịch ISO.'}</small>

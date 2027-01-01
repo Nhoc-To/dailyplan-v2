@@ -5,12 +5,13 @@ import { ScheduleCard } from './ScheduleCard';
 import { ScheduleDetailModal } from './ScheduleDetailModal';
 import { ScheduleCreateModal } from './ScheduleCreateModal';
 import { Plus, BookOpen, RefreshCw, Calendar, Sliders } from 'lucide-react';
-import { formatWeekLabel } from '../../utils/dateUtils';
+import { formatScheduleRange, formatWeekLabel, getISOWeeksInYear } from '../../utils/dateUtils';
 
 interface ScheduleDashboardViewProps {
   schedules: Schedule[];
   tasks: GridTask[];
   weekInfo: WeekInfo;
+  customWeek1StartDate?: string;
   scheduleDraft: ScheduleDraft;
   showRoomInfo?: boolean;
   onOpenWeekAnchor: () => void;
@@ -24,7 +25,7 @@ interface ScheduleDashboardViewProps {
 
 export const ScheduleDashboardView: React.FC<ScheduleDashboardViewProps> = ({
   schedules, tasks, scheduleDraft,
-  weekInfo, showRoomInfo = true,
+  weekInfo, customWeek1StartDate, showRoomInfo = true,
   onOpenWeekAnchor, onShowSemester,
   onSaveSchedule,
   onDeleteSchedule,
@@ -36,6 +37,7 @@ export const ScheduleDashboardView: React.FC<ScheduleDashboardViewProps> = ({
   const editingSchedule = scheduleDraft.value ?? schedules.find(s => s.id === editingId);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const isExpanded = Boolean(editingSchedule);
+  const rangeLabel = (s: Schedule) => formatScheduleRange(s, weekInfo.year, customWeek1StartDate);
 
   const handleToggleActive = (sch: Schedule) => {
     const updated: Schedule = {
@@ -119,6 +121,9 @@ export const ScheduleDashboardView: React.FC<ScheduleDashboardViewProps> = ({
       {editingSchedule ? (
         <div className="schedule-expanded-in-place-wrapper">
           <ScheduleDetailModal key={editingSchedule?.id}
+            rangeLabel={rangeLabel(editingSchedule)}
+            fallbackHint={customWeek1StartDate ? 'Theo mốc học kỳ chung.' :
+              `Theo lịch ISO năm ${weekInfo.year} (${getISOWeeksInYear(weekInfo.year)} tuần).`}
             initialSchedule={editingSchedule} draft={scheduleDraft}
             showRoomInfo={showRoomInfo}
             onSave={handleSaveModal}
@@ -134,6 +139,7 @@ export const ScheduleDashboardView: React.FC<ScheduleDashboardViewProps> = ({
           {schedules.map(sch => (
             <ScheduleCard
               key={sch.id}
+              rangeLabel={rangeLabel(sch)}
               schedule={sch}
               completed={tasks.filter(t => t.isCompleted && t.isFromSchedule &&
                 (t.id.startsWith('task-sch-' + sch.id + '-') || t.id.startsWith('task-sch-makeup-' + sch.id + '-'))).length}

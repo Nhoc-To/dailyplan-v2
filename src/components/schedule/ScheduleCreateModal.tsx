@@ -1,4 +1,5 @@
 import { WeekStartField } from './WeekStartField';
+import { formatScheduleRange } from '../../utils/dateUtils';
 import React, { useState, useRef, useEffect } from 'react';
 import { Schedule } from '../../types/domain';
 import { X, CalendarPlus, Layers, Check } from 'lucide-react';
@@ -191,6 +192,9 @@ export const ScheduleCreateModal: React.FC<ScheduleCreateModalProps> = ({
                 </label>
               </div>
             )}
+            <output className="schedule-range" aria-label="Thời gian áp dụng">
+              {formatScheduleRange({ startDate, endDate, startWeek, endWeek, applyMode })}
+            </output>
           </div>
 
           {/* Khung giờ tiết học tùy chỉnh */}

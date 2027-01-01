@@ -8,6 +8,8 @@ import { WeekStartField } from './WeekStartField';
 
 interface ScheduleDetailModalProps {
   initialSchedule: Schedule;
+  rangeLabel: string;
+  fallbackHint: string;
   draft: ScheduleDraft;
   showRoomInfo?: boolean;
   onSave: (show?: boolean) => Promise<void>;
@@ -20,6 +22,7 @@ interface ScheduleDetailModalProps {
 
 export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
   initialSchedule,
+  rangeLabel, fallbackHint,
   showRoomInfo = true,
   onSave,
   onClose,
@@ -196,9 +199,10 @@ export const ScheduleDetailModal: React.FC<ScheduleDetailModalProps> = ({
                   onChange={e => setSchedule({ ...schedule, startWeek: Number(e.target.value) })} /></label>
                 <label>đến tuần <input type="number" min={schedule.startWeek} max="53" value={schedule.endWeek}
                   onChange={e => setSchedule({ ...schedule, endWeek: Number(e.target.value) })} /></label>
-                {!schedule.startDate && <small>Lịch cũ dùng mốc chung hoặc tuần ISO.</small>}
+                {!schedule.startDate && <small>{fallbackHint}</small>}
               </div>
             )}
+            <output className="schedule-range" aria-label="Thời gian áp dụng">{rangeLabel}</output>
             {rangeError && <small role="alert">{rangeError}</small>}
           </div>
 

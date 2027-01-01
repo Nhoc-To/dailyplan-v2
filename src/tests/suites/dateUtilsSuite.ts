@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { getMonthCalendarGrid, shiftCalendarDate, calculateStats, getISOWeek, getISOWeeksInYear, formatDateToISO, getWeekInfoByOffset, getWeekDateRange, getDateStrForTask, getTodayDayType } from '../../utils/dateUtils.js';
+import { formatScheduleRange, getMonthCalendarGrid, shiftCalendarDate, calculateStats, getISOWeek, getISOWeeksInYear, formatDateToISO, getWeekInfoByOffset, getWeekDateRange, getDateStrForTask, getTodayDayType } from '../../utils/dateUtils.js';
 import { normalizeUrl } from '../../utils/urlUtils.js';
 import { calculateSubjectEndTime, parsePeriodCount } from '../../utils/scheduleUtils.js';
 import { TaskService } from '../../services/taskService.js';
@@ -15,6 +15,19 @@ export async function runDateUtilsSuite(): Promise<void> {
     assert.equal(getWeekInfoByOffset(new Date(2027, 0, 4)).formattedRange, '04/01 - 10/01/2027');
     assert.equal(getISOWeeksInYear(2026), 53);
     assert.equal(getISOWeeksInYear(2027), 52);
+  });
+
+  await test('Timetable ranges match semester, shared and ISO weeks, including partial dates', () => {
+    const weeks = { startWeek: 1, endWeek: 53 };
+    assert.equal(formatScheduleRange(weeks, 2026), 'Tuần 1 · 29/12/2025 – Tuần 53 · 03/01/2027');
+    assert.equal(formatScheduleRange(weeks, 2027), 'Tuần 1 · 04/01/2027 – Tuần 52 · 02/01/2028');
+    assert.equal(formatScheduleRange(weeks, 2027, '2027-01-06'), 'Tuần 1 · 04/01/2027 – Tuần 53 · 09/01/2028');
+    const term = { startWeek: 2, endWeek: 3, startDate: '2026-12-23' };
+    assert.equal(formatScheduleRange(term, 2027, '2027-01-06'), 'Tuần 2 · 28/12/2026 – Tuần 3 · 10/01/2027');
+    assert.equal(formatScheduleRange({ ...term, endDate: '2027-01-07', applyMode: 'date' }),
+      'Tuần 1 · 23/12/2026 – Tuần 3 · 07/01/2027');
+    assert.equal(formatScheduleRange({ ...term, endWeek: 1 }), '');
+    assert.equal(formatScheduleRange(weeks), '');
   });
 
   await test('January in ISO week 53 shows the selected month and its complete Monday to Sunday weeks', () => {

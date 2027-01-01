@@ -1,6 +1,7 @@
 import { formatWeekRange, getISOWeek, getISOWeeksInYear, getMondayOfDate } from '../../utils/dateUtils';
 
-export function WeekStartField({ value, onChange, exact = false, max, required = true }: {
+export function WeekStartField({ value, onChange, exact = false, max, required = true, showExamples }: {
+  showExamples?: boolean;
   value: string; onChange: (value: string) => void; exact?: boolean; max?: string; required?: boolean;
 }) {
   const monday = value && getMondayOfDate(value);
@@ -16,7 +17,7 @@ export function WeekStartField({ value, onChange, exact = false, max, required =
         min="1000-01-01" max={max || '9999-12-31'} onChange={e => onChange(e.target.value)} />
     </label>
     <div aria-live="polite">
-      {monday && <strong>{preview(1)}{preview(2)}</strong>}
+      {showExamples && monday && <strong>{preview(1)}{preview(2)}</strong>}
       <div>Tuần chứa {value ? 'ngày ' + value.split('-').reverse().join('/') : 'ngày đã chọn'} là tuần 1 (thứ Hai – Chủ nhật).
         {exact && ' Chỉ xếp buổi học trong khoảng ngày đã chọn.'}</div>
     </div>
