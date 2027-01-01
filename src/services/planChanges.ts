@@ -146,8 +146,14 @@ export function makeChange(plan: Rows, { put = {}, remove = {}, expected = {} }:
     if (removedCategories.has(t.categoryId)) return { ...t, categoryId: '', areaId: undefined };
     const category = byCategory.get(t.categoryId);
     if (edited.has(t.id)) {
-      if (t.categoryId && !category && !t.isFromSchedule) throw new PlanConflict();
-      return { ...t, areaId: category?.areaId, dateStr: getDateStrForTask(t) ?? undefined };
+      let areaId = category?.areaId;
+      if (t.categoryId && !category && !t.isFromSchedule) {
+        // A legacy task may keep its old link, but edits cannot introduce a broken one.
+        const old = plan.tasks.find(row => row.id === t.id);
+        if (old?.categoryId !== t.categoryId) throw new PlanConflict();
+        areaId = old.areaId;
+      }
+      return { ...t, areaId, dateStr: getDateStrForTask(t) ?? undefined };
     }
     if ((removedAreas.has(t.areaId ?? '') || editedCategories.has(t.categoryId)) &&
         t.areaId !== category?.areaId) return { ...t, areaId: category?.areaId };

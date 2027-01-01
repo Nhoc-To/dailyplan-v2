@@ -1,6 +1,6 @@
 import React from 'react';
 import type { BackupStatus } from '../../types/files';
-import { Folder, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Folder, RotateCcw, ShieldAlert, ShieldCheck } from 'lucide-react';
 
 export function BackupControls() {
   const [backup, setBackup] = React.useState<BackupStatus>();
@@ -21,8 +21,8 @@ export function BackupControls() {
     <span className="drawer-section-title">SAO LƯU HẰNG NGÀY</span>
     {!window.api ? <p>Trình duyệt lưu cục bộ. Mở ứng dụng máy tính để sao lưu tự động.</p> :
       <>
-        <div className="autosave-status-card" role="status">
-          <ShieldCheck size={20} color={backup?.error ? '#e11d48' : '#10b981'} />
+        <div className="autosave-status-card" data-error={!!backup?.error} role="status">
+          {backup?.error ? <ShieldAlert size={20} aria-hidden="true" /> : <ShieldCheck size={20} aria-hidden="true" />}
           <div className="autosave-info">
             <span className="autosave-title">{backup?.error ? 'Chưa sao lưu được' :
               backup?.lastSuccess ? 'Đã xác minh bản sao' : 'Đang kiểm tra bản sao…'}</span>

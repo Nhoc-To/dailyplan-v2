@@ -3,11 +3,11 @@ import { linkSubjectGoals } from '../../utils/scheduleYearlySync';
 import { collectTasksForPeriod } from '../../utils/periodAnalytics';
 import { getDayColumnsForWeek } from '../../utils/dateUtils';
 import { DayType, WeekInfo, Area, Category, GoalQuarter, GridTask, Schedule } from '../../types/domain';
-import { computeYearlyPacing, filterCategoriesByQuarter } from '../../utils/yearlyHeatmap';
+import { computeYearlyPacing, filterCategoriesByQuarter, goalQuarters, quarterMonths } from '../../utils/yearlyHeatmap';
 import { AreaTableCard } from './AreaTableCard';
 import { WorkloadProgressPanel } from './WorkloadProgressPanel';
 import { ColorWheelPopover } from '../excel/ColorWheelPicker';
-import { Plus, FolderPlus, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import { Plus, FolderPlus, ChevronLeft, ChevronRight, Calendar, Target } from 'lucide-react';
 
 export interface YearView {
   year: number;
@@ -94,6 +94,8 @@ export const YearlyPlanView: React.FC<YearlyPlanViewProps> = ({
     () => filterCategoriesByQuarter(categories, selectedQuarter),
     [categories, selectedQuarter]
   );
+  const visibleAreas = selectedQuarter === 'all' ? areas :
+    areas.filter(area => filteredCategories.some(c => c.areaId === area.id));
 
   const pacing = useMemo(
     () => computeYearlyPacing(filteredCategories, yearlyTasks, selectedYear),
@@ -120,6 +122,7 @@ export const YearlyPlanView: React.FC<YearlyPlanViewProps> = ({
       createdAt: new Date().toISOString(),
     };
     onSaveArea(newArea);
+    setSelectedQuarter('all');
     setNewAreaName('');
     setShowAddAreaModal(false);
   };
@@ -195,7 +198,7 @@ export const YearlyPlanView: React.FC<YearlyPlanViewProps> = ({
           </button>
         </div>
 
-        <div className={`yearly-pacing-meter status-${pacing.status}`} title={`Thời gian năm đã qua: ${pacing.timePercent}% • Tiến độ mục tiêu: ${pacing.goalPercent}% (Δ ${pacing.delta >= 0 ? '+' : ''}${pacing.delta}%)`}>
+        {pacing.totalGoals > 0 && <div className={`yearly-pacing-meter status-${pacing.status}`} title={`Thời gian năm đã qua: ${pacing.timePercent}% • Tiến độ mục tiêu: ${pacing.goalPercent}% (Δ ${pacing.delta >= 0 ? '+' : ''}${pacing.delta}%)`}>
           <div className="pacing-labels">
             <span className="pacing-title">Nhịp độ {selectedYear}:</span>
             <span className="pacing-val">Thời gian <strong>{pacing.timePercent}%</strong></span>
@@ -213,23 +216,25 @@ export const YearlyPlanView: React.FC<YearlyPlanViewProps> = ({
               <div className={`pacing-bar-goal status-${pacing.status}`} style={{ width: `${pacing.goalPercent}%` }} />
             </div>
           </div>
-        </div>
+        </div>}
 
         <div className="yearly-quarter-chips" role="group" aria-label="Lọc mục tiêu theo quý">
-          {(['all', 'Q1', 'Q2', 'Q3', 'Q4'] as GoalQuarter[]).map(q => (
+          {(['all', ...goalQuarters] as const).map(q => (
             <button
               key={q}
               type="button"
+              aria-pressed={selectedQuarter === q}
+              title={q === 'all' ? 'Xem tất cả mục tiêu' : `Mục tiêu quý ${q[1]} (${quarterMonths[q]})`}
               className={`yearly-quarter-chip ${selectedQuarter === q ? 'active' : ''}`}
               onClick={() => setSelectedQuarter(q)}
             >
-              {q === 'all' ? 'Tất cả' : q}
+              {q === 'all' ? 'Tất cả' : `Quý ${q[1]}`}
             </button>
           ))}
         </div>
 
         <div className="yearly-nav-stats-badge">
-          <span>{pacing.completedGoals}/{pacing.totalGoals} đích • {yearlyTasks.length} việc</span>
+          <span>{pacing.totalGoals > 0 ? `${pacing.completedGoals}/${pacing.totalGoals} mục tiêu` : 'Chưa có mục tiêu'} · {yearlyTasks.length} việc cả năm</span>
         </div>
       </div>
 
@@ -242,11 +247,12 @@ export const YearlyPlanView: React.FC<YearlyPlanViewProps> = ({
           <div className="panel-header-row">
             <div className="panel-title-group">
               <FolderPlus size={18} color="#c084fc" />
-              <h3 className="panel-title">Lĩnh vực ({areas.length})</h3>
+              <h3 className="panel-title">Lĩnh vực ({visibleAreas.length})</h3>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="year-filter-help">Mục tiêu dùng chung · Việc theo năm</span>
+              <span className="year-filter-help">{selectedQuarter === 'all' ? 'Mục tiêu dùng chung · Việc theo năm' :
+                `Mục tiêu quý ${selectedQuarter[1]} (${quarterMonths[selectedQuarter]})`}</span>
               <button
                 onClick={() => setShowAddAreaModal(true)}
                 className="btn-add-area-main"
@@ -261,12 +267,13 @@ export const YearlyPlanView: React.FC<YearlyPlanViewProps> = ({
           {/* Area Cards Grid */}
           <div ref={list} className="area-cards-grid-container" role="region" aria-label="Lĩnh vực và mục tiêu"
             onScroll={e => { yearView.scrollTop = e.currentTarget.scrollTop; }}>
-            {areas.map(area => {
+            {visibleAreas.map(area => {
               const areaCats = filteredCategories.filter(c => c.areaId === area.id);
               return (
                 <AreaTableCard
                   key={area.id}
                   area={area}
+                  quarter={selectedQuarter}
                   categories={areaCats}
                   tasks={yearlyTasks}
                   onSaveArea={onSaveArea}
@@ -279,10 +286,19 @@ export const YearlyPlanView: React.FC<YearlyPlanViewProps> = ({
               );
             })}
 
-            {areas.length === 0 && (
-              <div className="empty-areas-box">
-                <FolderPlus size={32} strokeWidth={1.5} color="#94a3b8" />
-                <p>Chưa có lĩnh vực nào. Hãy nhấn "+ Thêm Lĩnh Vực" để bắt đầu lập kế hoạch năm!</p>
+            {visibleAreas.length === 0 && selectedQuarter !== 'all' && (
+              <div className="plan-empty">
+                <Target aria-hidden="true" />
+                <h2 role="status">Chưa có mục tiêu cho quý {selectedQuarter[1]}</h2>
+                <p>Nhấn <Target size={14} aria-label="Cài đặt mục tiêu" /> cạnh tên mục tiêu, chọn quý rồi nhấn “Lưu mục tiêu”.</p>
+                <button type="button" onClick={() => setSelectedQuarter('all')}>Xem tất cả mục tiêu</button>
+              </div>
+            )}
+            {areas.length === 0 && selectedQuarter === 'all' && (
+              <div className="plan-empty">
+                <FolderPlus aria-hidden="true" />
+                <h2>Chưa có lĩnh vực nào</h2>
+                <button type="button" onClick={() => setShowAddAreaModal(true)}>Thêm lĩnh vực</button>
               </div>
             )}
           </div>

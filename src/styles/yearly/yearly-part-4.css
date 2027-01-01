@@ -268,11 +268,12 @@ body.theme-dark .color-swatch-dot.active {
 .yearly-quarter-chip.active {
   background: var(--accent-color, #0284c7);
   border-color: transparent;
-  color: #ffffff;
+  color: #081425;
 }
 
 .cat-quarter-pill {
   flex-shrink: 0;
+  white-space: nowrap;
   padding: 1px 5px;
   border-radius: 4px;
   font-size: 0.62rem;
@@ -295,6 +296,8 @@ body.theme-dark .color-swatch-dot.active {
   background: rgba(139, 92, 246, 0.18);
   color: #7c3aed;
 }
+
+.theme-dark .cat-quarter-pill { color: var(--text-main); }
 
 .cat-numeric-stepper-wrap {
   display: inline-flex;

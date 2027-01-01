@@ -1,4 +1,5 @@
 import React, { useMemo,useState } from 'react';
+import { CalendarDays, ChartNoAxesColumn } from 'lucide-react';
 import { BentoAdvisorAndSummary } from './BentoAdvisorAndSummary';
 import { BentoPeriodToolbar } from './BentoPeriodToolbar';
 import { BentoKpiAndCharts } from './BentoKpiAndCharts';
@@ -27,7 +28,7 @@ export interface BentoAnalyticsDashboardProps {
   onNavigateToFloating?: (start: string, id: string) => void;
   onOpenHealthWarning?: () => void;
   onReportMove?: (action: ReportMove, startISO: string, visible: GridTask[]) => void;
-  onClose?: () => void;
+  onOpenWeek: (start: string, end: string) => void;
   isInlineView?: boolean;
   isLmsMode?: boolean;
   onInspectElement?: (target: string, rect?: { top: number; left: number; width: number; height: number }) => void;
@@ -72,7 +73,7 @@ export const BentoAnalyticsDashboard: React.FC<BentoAnalyticsDashboardProps> = (
   onNavigateToFloating,
   onOpenHealthWarning,
   onReportMove,
-  onClose,
+  onOpenWeek,
   isInlineView = false,
   isLmsMode = false,
   onInspectElement,
@@ -329,10 +330,16 @@ export const BentoAnalyticsDashboard: React.FC<BentoAnalyticsDashboardProps> = (
           onJumpCurrent={handleJumpCurrent}
         />
         {report.focusScore === null ? (
-          <section className="analytics-empty" role="status">
-            <h2>Chưa có dữ liệu trong kỳ này</h2>
-            <p>Chọn kỳ khác hoặc mở lịch tuần để thêm công việc.</p>
-            <button type="button" onClick={() => onClose?.()}>Về lịch tuần</button>
+          <section className="analytics-empty plan-empty">
+            <ChartNoAxesColumn aria-hidden="true" />
+            <div role="status">
+              <h2>Chưa có việc để báo cáo</h2>
+              <p>{range.dateRangeLabel}</p>
+            </div>
+            <p>Thêm việc vào lịch tuần hoặc chọn kỳ khác để xem tiến độ.</p>
+            <button type="button" onClick={() => onOpenWeek(range.startISO, range.endISO)}>
+              <CalendarDays size={16} aria-hidden="true" /> Mở lịch tuần
+            </button>
           </section>
         ) : <>
         <BentoKpiAndCharts

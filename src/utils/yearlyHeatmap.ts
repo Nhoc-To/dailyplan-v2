@@ -149,9 +149,9 @@ export function adjustNumericGoalCategory(cat: Category, delta: number): Categor
   };
 }
 
-/**
- * Filters yearly categories by quarter chip selection ('all' returns all categories).
- */
+export const goalQuarters = ['Q1', 'Q2', 'Q3', 'Q4'] as const;
+export const quarterMonths = { Q1: 'tháng 1–3', Q2: 'tháng 4–6', Q3: 'tháng 7–9', Q4: 'tháng 10–12' };
+
 export function filterCategoriesByQuarter(categories: Category[], quarter: GoalQuarter): Category[] {
   if (quarter === 'all') return categories;
   return categories.filter(c => c.quarter === quarter);

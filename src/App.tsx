@@ -347,7 +347,10 @@ export const App: React.FC = () => {
                   setReportTargets([id]);
                 }}
                 onReportMove={ops.handleReportMove}
-                onClose={() => setActiveTab('weekly')}
+                onOpenWeek={(start, end) => {
+                  if (selectedDateStr < start || selectedDateStr > end) handleSelectDate(start);
+                  setActiveTab('weekly');
+                }}
               />
             </Suspense>
           </AppErrorBoundary>

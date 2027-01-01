@@ -2,7 +2,7 @@ import React from 'react';
 import { Calendar, CheckCircle2, ChevronDown, ChevronUp, Circle, Clock, Square, CheckSquare, Target, Trash2, Zap } from 'lucide-react';
 import { Area, Category, GoalQuarter, GridTask } from '../../types/domain';
 import { getDateStrForTask } from '../../utils/dateUtils';
-import { adjustNumericGoalCategory } from '../../utils/yearlyHeatmap';
+import { adjustNumericGoalCategory, goalQuarters, quarterMonths } from '../../utils/yearlyHeatmap';
 
 function handleEditKey(event: React.KeyboardEvent<HTMLInputElement>) {
   if (event.nativeEvent.isComposing) return;
@@ -74,7 +74,7 @@ export const CategoryGoalRow: React.FC<CategoryGoalRowProps> = ({
                 else e.target.value = cat.name;
               }} placeholder="Tên loại việc..." />
             {cat.quarter && cat.quarter !== 'all' && (
-              <span className={`cat-quarter-pill quarter-${cat.quarter.toLowerCase()}`}>{cat.quarter}</span>
+              <span className={`cat-quarter-pill quarter-${cat.quarter.toLowerCase()}`} title={quarterMonths[cat.quarter]}>Quý {cat.quarter[1]}</span>
             )}
           </div>
         </td>
@@ -112,7 +112,7 @@ export const CategoryGoalRow: React.FC<CategoryGoalRowProps> = ({
         </td>
         <td className="cell-year-action" style={{ whiteSpace: 'nowrap' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-            <button type="button" onClick={() => (isEditingGoal ? onCancelEditGoal() : onStartEditGoal(cat))} className="btn-del-cat-row" style={{ color: cat.goalType === 'numeric' ? '#38bdf8' : undefined }} title="Cấu hình mục tiêu định lượng (Đồng bộ 2 chiều với lịch tuần)">
+            <button type="button" onClick={() => (isEditingGoal ? onCancelEditGoal() : onStartEditGoal(cat))} className="btn-del-cat-row" style={{ color: cat.goalType === 'numeric' ? '#38bdf8' : undefined }} title="Cài đặt mục tiêu và chọn quý">
               <Target size={12} />
             </button>
             {cat.id !== 'cat-schedule' && onPushCategoryToWeek && (
@@ -152,10 +152,7 @@ export const CategoryGoalRow: React.FC<CategoryGoalRowProps> = ({
                 <span>Quý:</span>
                 <select value={goalQuarterDraft} onChange={e => onSetGoalQuarterDraft(e.target.value as GoalQuarter)} style={{ padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border-color)', background: 'var(--bg-card)', color: 'var(--text-main)', fontSize: '0.71rem' }}>
                   <option value="all">Cả năm</option>
-                  <option value="Q1">Q1</option>
-                  <option value="Q2">Q2</option>
-                  <option value="Q3">Q3</option>
-                  <option value="Q4">Q4</option>
+                  {goalQuarters.map(q => <option key={q} value={q}>Quý {q[1]} ({quarterMonths[q]})</option>)}
                 </select>
               </label>
               <button

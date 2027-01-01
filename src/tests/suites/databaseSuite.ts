@@ -1,5 +1,5 @@
 import { applyChange, makeChange, rebaseIntent, replay, changeOverride, type Entry } from '../../services/planChanges';
-import { DailyBackups } from '../../../electron/backups';
+import { backupPayload, DailyBackups } from '../../../electron/backups';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -116,6 +116,57 @@ export async function runDatabaseSuite() {
     fs.mkdirSync(other);
     assert.equal(backups.choose(other).directory, path.join(fs.realpathSync.native(other), 'DailyPlan-Auto'));
     assert.ok(new DailyBackups(db, dir).run().custom);
+  }));
+
+  await test('Daily and manual backups recover legacy references without changing the live plan', () => fixture((dir, file) => {
+    const old = {
+      areas: [], schedules: plan.schedules,
+      categories: [{ ...DEFAULT_CATEGORIES[1], id: 'custom', name: 'Giữ nguyên' }],
+      tasks: [task,
+        { ...task, id: 'past', categoryId: 'cat-academic', areaId: 'area-academic', isCompleted: true,
+          isFromSchedule: true, scheduleSubjectId: 'removed' },
+        { ...task, id: 'live', categoryId: 'cat-schedule', isFromSchedule: true,
+          scheduleId: plan.schedules[0].id, scheduleSubjectId: plan.schedules[0].subjects[0].id }],
+    };
+    const raw = JSON.stringify(old);
+    fs.writeFileSync(file, raw);
+    assert.throws(() => readPlan(old), /categories\[0\]\.areaId/);
+    const db = new AppDatabase(dir);
+    const { directory, error } = new DailyBackups(db, dir).run();
+    assert.equal(error, undefined);
+    const copy = JSON.parse(fs.readFileSync(path.join(directory, fs.readdirSync(directory)[0]), 'utf8'));
+    const restored = readPlan(copy);
+    assert.deepEqual(restored, readPlan(JSON.parse(JSON.stringify(backupPayload(db)))));
+    assert.deepEqual(restored.areas.map(a => a.id).sort(), ['area-academic', 'area-career', 'area-study']);
+    assert.deepEqual(restored.categories[0], old.categories[0]);
+    assert.deepEqual(restored.tasks[0], task);
+    assert.deepEqual(restored.tasks[1], { ...task, id: 'past', categoryId: 'cat-academic', areaId: 'area-academic',
+      isCompleted: true, isFromSchedule: false, rowIndex: task.rowIndex + 1 });
+    assert.deepEqual(restored.tasks[2], old.tasks[2]);
+    assert.deepEqual(db.getFullBackup(), old);
+    assert.equal(fs.readFileSync(file, 'utf8'), raw);
+    db.importFullBackup(copy);
+    assert.deepEqual(new AppDatabase(dir).getFullBackup(), restored);
+  }));
+
+  await test('An old task can be checked off without introducing or changing missing links', () => {
+    const old = { ...task, areaId: 'area-career' };
+    const legacy = { ...plan, categories: [], areas: [], tasks: [old] };
+    const edited = { ...old, isCompleted: true };
+    const change = makeChange(legacy, { title: 'Xong', actionType: 'toggle_complete', put: { tasks: [edited] } });
+    assert.deepEqual(applyChange(legacy, change).tasks, [edited]);
+    for (const invalid of [{ ...edited, id: 'new' }, { ...edited, categoryId: 'missing' }]) {
+      assert.throws(() => makeChange(legacy, { title: 'Sửa', actionType: 'update', put: { tasks: [invalid] } }));
+    }
+  });
+
+  await test('Backup still rejects unknown category links', () => fixture((dir, file) => {
+    fs.writeFileSync(file, JSON.stringify({ ...plan, tasks: [{ ...task, categoryId: 'not-a-default' }] }));
+    const db = new AppDatabase(dir);
+    assert.throws(() => backupPayload(db), /tasks\[0\]\.categoryId/);
+    const { error, directory } = new DailyBackups(db, dir).run();
+    assert.match(error ?? '', /categoryId/);
+    assert.deepEqual(fs.readdirSync(directory), []);
   }));
 
   await test('T02 failed daily write preserves the previous success and supports retry', () => fixture((dir, file) => {

@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { writeAtomic, type AppDatabase } from './db';
 import { readPlan } from '../src/services/planSchema';
+import { DEFAULT_AREAS, DEFAULT_CATEGORIES } from '../src/utils/defaults';
+import type { GridTask } from '../src/types/domain';
 import type { BackupStatus } from '../src/types/files';
 
 const filename = /^dailyplan_auto_(\d{4}-\d\d-\d\d)\.json$/;
@@ -25,7 +27,33 @@ function verify(file: string, day: string, expected?: string) {
 
 export function backupPayload(db: AppDatabase, now = new Date()) {
   if (db.isReadOnly()) throw new Error('Tạm dừng sao lưu khi chưa xác minh được hồ sơ.');
-  const data = { ...db.getFullBackup(), version: '2.0', exportedAt: now.toISOString() };
+  const plan = db.getFullBackup();
+  // Older profiles allowed deleting built-in groups while rows still referenced them.
+  // Complete only the exported copy, and never replace a customized group.
+  const categories = [...plan.categories];
+  const areas = [...plan.areas];
+  const usedCategories = new Set(plan.tasks.map(t => t.categoryId));
+  const usedAreas = new Set(plan.tasks.map(t => t.areaId));
+  for (const c of DEFAULT_CATEGORIES) {
+    if (usedCategories.has(c.id) && !categories.some(row => row.id === c.id)) categories.push(c);
+  }
+  for (const c of categories) usedAreas.add(c.areaId);
+  for (const a of DEFAULT_AREAS) {
+    if (usedAreas.has(a.id) && !areas.some(row => row.id === a.id)) areas.push(a);
+  }
+
+  // Keep historical classes whose subject was deleted as independent tasks on restore.
+  const slot = (t: GridTask) => [t.year, t.weekNumber, t.dayType, t.rowIndex].join('/');
+  const occupied = new Set(plan.tasks.filter(t => !t.isFromSchedule).map(slot));
+  const tasks = plan.tasks.map(t => {
+    if (!t.isFromSchedule || !t.scheduleSubjectId || plan.schedules.some(s =>
+      (!t.scheduleId || s.id === t.scheduleId) && s.subjects.some(sub => sub.id === t.scheduleSubjectId))) return t;
+    const copy = { ...t, isFromSchedule: false, scheduleId: undefined, scheduleSubjectId: undefined };
+    while (occupied.has(slot(copy))) copy.rowIndex++;
+    occupied.add(slot(copy));
+    return copy;
+  });
+  const data = { ...plan, areas, categories, tasks, version: '2.0', exportedAt: now.toISOString() };
   readPlan(data);
   return data;
 }

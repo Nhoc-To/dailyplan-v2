@@ -46,6 +46,7 @@ function sortTasksByDate(taskList: GridTask[]): GridTask[] {
 
 interface AreaTableCardProps {
   area: Area;
+  quarter: GoalQuarter;
   categories: Category[];
   tasks: GridTask[];
   onSaveArea: (area: Area) => void;
@@ -58,6 +59,7 @@ interface AreaTableCardProps {
 
 export const AreaTableCard: React.FC<AreaTableCardProps> = ({
   area,
+  quarter,
   categories,
   tasks,
   onSaveArea,
@@ -95,12 +97,11 @@ export const AreaTableCard: React.FC<AreaTableCardProps> = ({
 
   const areaCategoryIds = useMemo(() => new Set(categories.map(c => c.id)), [categories]);
   
-  // All tasks assigned to this area
   const allAreaTasks = useMemo(() => {
     return tasks.filter(
-      t => (t.areaId === area.id || areaCategoryIds.has(t.categoryId)) && t.title && t.title.trim().length > 0
+      t => ((quarter === 'all' && t.areaId === area.id) || areaCategoryIds.has(t.categoryId)) && t.title.trim()
     );
-  }, [tasks, area.id, areaCategoryIds]);
+  }, [tasks, area.id, areaCategoryIds, quarter]);
 
   const totalAreaTasks = allAreaTasks.length;
   const completedAreaTasks = allAreaTasks.filter(t => t.isCompleted).length;
@@ -168,6 +169,7 @@ export const AreaTableCard: React.FC<AreaTableCardProps> = ({
     const newCat: Category = {
       id: `cat-${Date.now()}`,
       areaId: area.id,
+      quarter,
       name: newCatName.trim(),
       color: area.color,
       icon: 'Tag',
