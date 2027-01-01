@@ -354,7 +354,7 @@ export async function runNotificationsSuite(): Promise<void> {
     assert.ok(checkSrc.includes('CheckSquare') && checkSrc.includes('Square'));
 
     assert.ok(titleSrc.includes('row-quick-actions-overlay'));
-    assert.ok(titleSrc.includes('row-status-chips'));
+    assert.equal(titleSrc.match(/is-reminder-btn/g)?.length, 1, 'Use one stable reminder button for all states');
     assert.ok(titleSrc.includes('TaskLeadMinutesPopover'));
     assert.ok(titleSrc.includes('Bell') && titleSrc.includes('Repeat'));
     assert.ok(!titleSrc.includes('⏱'));
@@ -365,7 +365,7 @@ export async function runNotificationsSuite(): Promise<void> {
     assert.ok(!popSrc.includes("'10p'"), '10p preset should be replaced by Không báo');
     assert.ok(gridCss.includes('.row-quick-actions-overlay'));
     assert.ok(gridCss.includes('.task-lead-popover'));
-    assert.ok(gridCss.includes('.row-status-chip.is-muted'));
+    assert.ok(gridCss.includes('.row-action-btn.is-reminder-btn.is-muted'));
   });
 
   await test('evaluateUpcomingAlerts suppresses beforeStart, atStart, beforeDeadline and curfew when customLeadMinutes === 0', () => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BellOff, BellRing, X } from 'lucide-react';
 
@@ -11,8 +11,6 @@ interface TaskLeadMinutesPopoverProps {
   onClose: () => void;
 }
 
-const POPOVER_WIDTH = 228;
-const POPOVER_EST_HEIGHT = 182;
 const MINUTE_PRESETS: { label: string; value: number }[] = [
   { label: '5p', value: 5 },
   { label: '15p', value: 15 },
@@ -30,7 +28,7 @@ export const TaskLeadMinutesPopover: React.FC<TaskLeadMinutesPopoverProps> = ({
   onSelect,
   onClose,
 }) => {
-  const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const panelRef = useRef<HTMLDivElement>(null);
   const [customDraft, setCustomDraft] = useState<string>(typeof value === 'number' && value > 0 ? String(value) : '');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -39,18 +37,29 @@ export const TaskLeadMinutesPopover: React.FC<TaskLeadMinutesPopoverProps> = ({
     setCustomDraft(typeof value === 'number' && value > 0 ? String(value) : '');
   }, [isOpen, value]);
 
-  useEffect(() => {
-    if (!isOpen || !anchorEl || typeof window === 'undefined') return;
-    const rect = anchorEl.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    let left = rect.right - POPOVER_WIDTH;
-    left = clamp(left, 8, Math.max(8, vw - POPOVER_WIDTH - 8));
-    let top = rect.bottom + 6;
-    if (top + POPOVER_EST_HEIGHT > vh - 8) {
-      top = Math.max(8, rect.top - POPOVER_EST_HEIGHT - 6);
-    }
-    setPos({ top, left });
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!isOpen || !anchorEl || !panel) return;
+    const place = () => {
+      const rect = anchorEl.getBoundingClientRect();
+      const { width, height } = panel.getBoundingClientRect();
+      const below = rect.bottom + 6;
+      const above = rect.top - height - 6;
+      const top = below + height <= window.innerHeight - 8 || above < 8 ? below : above;
+      panel.style.left = clamp(rect.left, 8, window.innerWidth - width - 8) + 'px';
+      panel.style.top = clamp(top, 8, window.innerHeight - height - 8) + 'px';
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(panel);
+    observer.observe(anchorEl);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
   }, [isOpen, anchorEl]);
 
   useEffect(() => {
@@ -67,9 +76,14 @@ export const TaskLeadMinutesPopover: React.FC<TaskLeadMinutesPopoverProps> = ({
         onClose();
       }
     };
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) onClose();
+    });
+    if (anchorEl) visibility.observe(anchorEl);
     document.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('keydown', handleKeyDown, true);
     return () => {
+      visibility.disconnect();
       document.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('keydown', handleKeyDown, true);
     };
@@ -78,15 +92,14 @@ export const TaskLeadMinutesPopover: React.FC<TaskLeadMinutesPopoverProps> = ({
   if (!isOpen || !anchorEl || typeof document === 'undefined') return null;
 
   const commitCustom = () => {
+    if (!inputRef.current?.reportValidity()) return;
     const trimmed = customDraft.trim();
     if (!trimmed) {
       onSelect(undefined);
       onClose();
       return;
     }
-    const parsed = Math.round(Number(trimmed));
-    if (!Number.isFinite(parsed)) return;
-    onSelect(clamp(parsed, 1, 180));
+    onSelect(Number(trimmed));
     onClose();
   };
 
@@ -96,7 +109,7 @@ export const TaskLeadMinutesPopover: React.FC<TaskLeadMinutesPopoverProps> = ({
       data-task-lead-popover="true"
       role="dialog"
       aria-label="Chọn thời gian nhắc riêng"
-      style={{ top: pos.top, left: pos.left, width: POPOVER_WIDTH }}
+      ref={panelRef}
       onClick={e => e.stopPropagation()}
       onMouseDown={e => e.stopPropagation()}
     >
@@ -144,6 +157,7 @@ export const TaskLeadMinutesPopover: React.FC<TaskLeadMinutesPopoverProps> = ({
       <div className="task-lead-custom-row">
         <input
           ref={inputRef}
+          aria-label="Số phút nhắc trước"
           type="number"
           min={1}
           max={180}

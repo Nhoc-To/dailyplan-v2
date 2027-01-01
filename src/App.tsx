@@ -1,3 +1,4 @@
+import { version } from '../package.json';
 import React, { useState, useEffect, useCallback, useMemo, Suspense, lazy } from 'react';
 import { DayType, ColumnKeyType, NavigationTabType, GridTask } from './types/domain';
 import { reminderTasks } from './services/scheduleSync';
@@ -255,7 +256,7 @@ export const App: React.FC = () => {
           activeTab={activeTab} onSelectTab={handleTabChange} onToggleTheme={handleToggleTheme}
           isLmsMode={isInspectPicking} onToggleLmsMode={toggleLmsMode} onInspectElement={openLmsMode}
           onOpenShortcutsModal={() => setShowShortcutsModal(true)}
-          onShowAbout={() => addToast('DailyPlan V2 - Lịch tuần & Mục tiêu năm (Phiên bản 2.0)', 'info')}
+          onShowAbout={() => addToast(`DailyPlan V2 - Lịch tuần & Mục tiêu năm (Phiên bản ${version})`, 'info')}
           onOpenPdfModal={() => exporter.setShowPdfModal(true)} onExportCsv={exporter.handleExportCsv}
           onExportXlsx={exporter.handleExportXlsx} onExportIcs={exporter.handleExportIcs}
           onExportBackup={exporter.handleSaveAs} onImportBackup={handleImportBackup} onResetAppearance={appearance.resetSettings}

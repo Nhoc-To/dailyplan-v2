@@ -192,6 +192,52 @@ async function run() {
   await until('undo completion', () => !read().tasks[0].isCompleted);
   assert.deepEqual(read().tasks, [first]);
   console.log('Paste, undo, redo and completion checks passed.');
+  assert.equal(await js('document.querySelector(".vscode-menubar").getBoundingClientRect().left'), 0);
+  if (extended) {
+    const bell = 'document.querySelector(' + JSON.stringify(input) + ').closest("tr").querySelector(".is-reminder-btn")';
+    const openReminder = async () => {
+      await js(bell + '.scrollIntoView({block:"center"})');
+      await delay(100);
+      await js(bell + '.click()');
+      await until('reminder opened', () => js('Boolean(document.querySelector(".task-lead-popover"))'));
+    };
+    const anchored = () => js(`(() => {
+      const a = ${bell}.getBoundingClientRect();
+      const p = document.querySelector('.task-lead-popover')?.getBoundingClientRect();
+      return !!p && a.width > 0 && p.left >= 0 && p.right <= innerWidth && p.top >= 0 && p.bottom <= innerHeight &&
+        p.left < a.right && p.right > a.left && Math.min(Math.abs(a.top-p.bottom), Math.abs(p.top-a.bottom)) < 7;
+    })()`);
+    await focusDay('mon');
+    await openReminder();
+    await js('document.querySelector(".task-lead-preset-row button").click(); document.activeElement.blur()');
+    await until('five minute reminder saved', () => read().tasks[0].customLeadMinutes === 5);
+    await openReminder();
+    await delay(150);
+    assert.ok(await anchored(), 'saved reminder stays by its visible button');
+    if (process.env.DAILYPLAN_CAPTURE === '1') {
+      const shot = await web.debugger.sendCommand('Page.captureScreenshot');
+      fs.writeFileSync(path.join(root, 'reminder.png'), Buffer.from(shot.data, 'base64'));
+    }
+    const [width, height] = win.getContentSize();
+    win.setContentSize(width - 80, height);
+    await delay(180);
+    assert.ok(await anchored(), 'reminder follows window resize');
+    win.setContentSize(width, height);
+    await js(bell + '.scrollIntoView({block:"end"})');
+    await delay(180);
+    assert.ok(await anchored(), 'reminder follows scrolling');
+    await js('document.querySelector(".task-lead-chip.is-mute").click()');
+    await until('muted reminder saved', () => read().tasks[0].customLeadMinutes === 0);
+    await openReminder();
+    await until('muted reminder anchored', anchored);
+    await js('window.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape"}))');
+    await until('dismiss reminder', () => js('!document.querySelector(".task-lead-popover")'));
+    await shortcut('z');
+    await until('undo mute', () => read().tasks[0].customLeadMinutes === 5);
+    await shortcut('z');
+    await until('undo reminder', () => read().tasks[0].customLeadMinutes === undefined);
+    console.log('Menu edge, saved and muted reminder positions, Escape and undo passed.');
+  }
   await web.debugger.sendCommand('Page.enable');
   await web.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source:
     'window.activeTimers = new Map(); const start = window.setInterval; const stop = window.clearInterval;' +

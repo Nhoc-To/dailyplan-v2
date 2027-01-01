@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import { hasOpenDialog, isEditing } from '../utils/keyboardScope';
 import { useEffect } from 'react';
 import { NavigationTabType } from '../types/domain';
@@ -127,7 +128,7 @@ export function useElectronMenuBridge({
           resetAppearanceSettings();
           break;
         case 'about':
-          addToast('DailyPlan V2 - Lịch tuần & Mục tiêu năm (Phiên bản 2.0)', 'info');
+          addToast(`DailyPlan V2 - Lịch tuần & Mục tiêu năm (Phiên bản ${version})`, 'info');
           break;
         case 'help-shortcuts':
           setShowShortcutsModal(true);

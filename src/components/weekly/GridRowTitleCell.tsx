@@ -40,7 +40,7 @@ export const GridRowTitleCell: React.FC<GridRowTitleCellProps> = ({
   const showRowQuickActions = Boolean(task && isFilled && !isUrgent && !task.isFromSchedule);
   const isMuted = task?.customLeadMinutes === 0;
   const hasCustomLead = typeof task?.customLeadMinutes === 'number' && task.customLeadMinutes > 0;
-  const hasActiveChips = Boolean(showRowQuickActions && (isMuted || hasCustomLead || task?.isRecurringDaily));
+  const hasActiveActions = isMuted || hasCustomLead || task?.isRecurringDaily;
 
   useEffect(() => {
     if (!showRowQuickActions && leadPopoverAnchor) {
@@ -51,7 +51,7 @@ export const GridRowTitleCell: React.FC<GridRowTitleCellProps> = ({
   return (
     <td
       key="title"
-      className={`cell-title cell-part-title ${isTargetCol ? 'col-drop-highlight' : ''} ${leadPopoverAnchor ? 'has-open-popover' : ''}`}
+      className={`cell-title cell-part-title ${isTargetCol ? 'col-drop-highlight' : ''}`}
       draggable={isLmsMode}
       onDragStart={e => handleColDragStart(e, 'title')}
       onDragOver={e => handleColDragOver(e, 'title')}
@@ -101,56 +101,9 @@ export const GridRowTitleCell: React.FC<GridRowTitleCellProps> = ({
         />
 
         </label>
-        {hasActiveChips && task && (
-          <div className="row-status-chips">
-            {isMuted ? (
-              <button
-                type="button"
-                className="row-status-chip is-muted"
-                onClick={e => {
-                  e.stopPropagation();
-                  setLeadPopoverAnchor(prev => (prev ? null : e.currentTarget));
-                }}
-                title="Đã tắt thông báo cho việc này (bấm để đổi)"
-                aria-label="Đã tắt thông báo"
-              >
-                <BellOff size={10} />
-              </button>
-            ) : hasCustomLead ? (
-              <button
-                type="button"
-                className="row-status-chip is-reminder"
-                onClick={e => {
-                  e.stopPropagation();
-                  setLeadPopoverAnchor(prev => (prev ? null : e.currentTarget));
-                }}
-                title={`Nhắc riêng trước ${task.customLeadMinutes} phút (bấm để đổi)`}
-                aria-label={`Nhắc riêng trước ${task.customLeadMinutes} phút`}
-              >
-                <BellRing size={10} />
-                <span>{task.customLeadMinutes}p</span>
-              </button>
-            ) : null}
-            {task.isRecurringDaily && (
-              <button
-                type="button"
-                className="row-status-chip is-recurring"
-                onClick={e => {
-                  e.stopPropagation();
-                  onToggleRecurring?.(task);
-                }}
-                title="Đang lặp lại hàng ngày (T2 -> CN). Bấm để hủy"
-                aria-label="Đang lặp lại hàng ngày"
-              >
-                <Repeat size={10} />
-              </button>
-            )}
-          </div>
-        )}
-
         {showRowQuickActions && task && (
           <div
-            className={`row-quick-actions-overlay ${leadPopoverAnchor ? 'is-open' : ''}`}
+            className={`row-quick-actions-overlay ${leadPopoverAnchor || hasActiveActions ? 'is-open' : ''}`}
             onClick={e => e.stopPropagation()}
           >
             <button
@@ -158,16 +111,18 @@ export const GridRowTitleCell: React.FC<GridRowTitleCellProps> = ({
               className={`row-action-btn is-reminder-btn ${isMuted ? 'is-muted' : hasCustomLead ? 'active' : ''}`}
               onClick={e => {
                 e.stopPropagation();
-                setLeadPopoverAnchor(prev => (prev ? null : e.currentTarget));
+                setLeadPopoverAnchor(leadPopoverAnchor ? null : e.currentTarget);
               }}
-              title={
+              aria-expanded={Boolean(leadPopoverAnchor)}
+              aria-haspopup="dialog"
+              title={leadPopoverAnchor ? undefined :
                 isMuted
                   ? 'Đã tắt thông báo (bấm để bật lại)'
                   : hasCustomLead
                     ? `Nhắc riêng trước ${task.customLeadMinutes} phút (bấm để đổi)`
                     : 'Đặt nhắc riêng cho việc này'
               }
-              aria-label="Đặt phút nhắc riêng"
+              aria-label={isMuted ? 'Đã tắt thông báo' : hasCustomLead ? `Nhắc riêng trước ${task.customLeadMinutes} phút` : 'Đặt phút nhắc riêng'}
             >
               {isMuted ? (
                 <BellOff size={11} />

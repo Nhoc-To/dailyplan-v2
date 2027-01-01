@@ -37,16 +37,6 @@
   overflow: hidden;
 }
 
-/* Always-visible compact status chips (only rendered when reminder/repeat is ON) */
-.row-status-chips {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  flex-shrink: 0;
-  margin-right: 2px;
-  transition: opacity 0.12s ease;
-}
-
 .grid-title-label {
   position: relative;
   min-width: 0;
@@ -72,9 +62,7 @@
 
 .grid-title-label:focus-within .grid-subject-name,
 .cell-title-inner > .btn-schedule-override-trigger,
-.cell-title-inner > .btn-open-online-class,
-.grid-sheet-row:focus-within .row-status-chips,
-.cell-title.has-open-popover .row-status-chips {
+.cell-title-inner > .btn-open-online-class {
   display: none;
 }
 
@@ -84,64 +72,6 @@
 
 .row-completed .grid-subject-name {
   text-decoration: line-through;
-}
-
-.row-status-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  height: 16px;
-  padding: 0 5px;
-  border-radius: 999px;
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: filter 0.12s ease;
-}
-
-.row-status-chip:hover {
-  filter: brightness(1.12);
-}
-
-.row-status-chip.is-reminder {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(56, 189, 248, 0.35);
-  color: var(--accent-color, #38bdf8);
-}
-
-.row-status-chip.is-recurring {
-  background: rgba(192, 132, 252, 0.18);
-  border-color: rgba(192, 132, 252, 0.38);
-  color: var(--color-purple, #c084fc);
-  padding: 0 4px;
-}
-
-.row-status-chip.is-muted {
-  background: rgba(244, 63, 94, 0.16);
-  border-color: rgba(244, 63, 94, 0.38);
-  color: #fb7185;
-  padding: 0 4px;
-}
-
-body.theme-light .row-status-chip.is-reminder {
-  background: rgba(2, 132, 199, 0.11);
-  border-color: rgba(2, 132, 199, 0.28);
-  color: #0284c7;
-}
-
-body.theme-light .row-status-chip.is-recurring {
-  background: rgba(147, 51, 234, 0.1);
-  border-color: rgba(147, 51, 234, 0.25);
-  color: #7e22ce;
-}
-
-body.theme-light .row-status-chip.is-muted {
-  background: rgba(225, 29, 72, 0.1);
-  border-color: rgba(225, 29, 72, 0.28);
-  color: #be123c;
 }
 
 .row-quick-actions-overlay {
@@ -229,6 +159,9 @@ body.theme-light .row-action-btn.is-recurring-btn:hover {
 .task-lead-popover {
   position: fixed;
   z-index: 9500;
+  width: min(228px, 100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow: auto;
   padding: 10px;
   border-radius: 10px;
   background: var(--bg-modal, var(--bg-card, #0f172a));

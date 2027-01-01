@@ -2,6 +2,8 @@
 
 Ứng dụng desktop quản lý lịch tuần, công việc theo giờ, thời khóa biểu, mục tiêu năm và báo cáo. Dự án dùng Electron, React, TypeScript và Vite.
 
+[Hướng dẫn sử dụng DailyPlan V2 trên Windows](docs/HUONG_DAN_SU_DUNG.md) gồm cài đặt, nâng cấp, các màn hình, sao lưu và khôi phục dữ liệu.
+
 ## Chạy dự án
 
 Dùng Node.js 22 và npm. Từ thư mục chứa `package.json`, cài thư viện lần đầu rồi mở ứng dụng.
